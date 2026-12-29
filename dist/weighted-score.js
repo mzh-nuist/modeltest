@@ -1,4 +1,4 @@
-import {modelBadge,modelIdentity} from './model-identity.js?v=20261118-models4';
+import {modelBadge,modelIdentity} from './model-identity.js?v=20261230-high1';
 import {personalStars} from './daily-score.js?v=20261101-short1';
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const RECEIPT_REVIEW_RULE="复核按回答的主要结论判分：主要结论为1份得20分，为2份或其他错误数量得0分；附带条件或其他可能性不单独决定分数。没有可识别的主要结论时才待复核。";
@@ -20,6 +20,29 @@ export function weightedSummary(suite,row){
   earned=Number(earned.toFixed(4));
   const remaining=100-evaluated,complete=graded===suite.tasks.length&&row.selectionFinal!==false;
   return {earned,evaluated,remaining,graded,passed,complete,qualified:complete&&earned>=suite.passingScore,finalScore:complete?earned:null,grade:!complete?'待测完':earned>=90?'优秀':earned>=80?'合格':earned>=60?'需改进':'未合格',pendingReview:row.items.some(x=>x.score===null&&x.measurement?.status==='success'),possibleMax:row.selectionFinal===false&&!suite.highOnly?100:earned+remaining};
+}
+// This is a breakdown of the current eight-task score, never a second ranking.
+// An unfinished group has no subtotal, including when the other group is complete.
+export function scoreParts(suite,row){
+  if(!suite.agentTasks || suite.tasks.length!==8)return null;
+  const index=suite.tasks.findIndex(task=>task.id==='receipt');
+  if(index<0)return null;
+  let regular=0,regularMax=0;
+  suite.tasks.forEach((task,i)=>{
+    if(i===index)return;
+    regularMax+=task.weight;
+    const score=points(row.items[i].score,task.weight);
+    regular=score===null||regular===null?null:regular+score;
+  });
+  const receiptMax=suite.tasks[index].weight;
+  return {regular:regular===null?null:Number(regular.toFixed(4)),regularMax,
+    receipt:points(row.items[index].score,receiptMax),receiptMax};
+}
+export function scorePartsLabel(suite,row){
+  const parts=scoreParts(suite,row);
+  if(!parts)return '';
+  const part=(label,score,max)=>`<span>${label} <b>${score===null?'待评':formatPoints(score)+' / '+max}</b></span>`;
+  return `<span class="score-parts">${part('常规七题',parts.regular,parts.regularMax)}${part('账单整活',parts.receipt,parts.receiptMax)}</span>`;
 }
 export function siteRating(suite,row){
   const score=weightedSummary(suite,row).finalScore;

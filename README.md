@@ -18,9 +18,9 @@
 | 整活作品 | 斑马、鹈鹕等模型原作，支持放大及查看原回答 |
 | 翻车修复 | 具体错误，以及已有的文字修改前后对照；缺少返工答卷的项目会明确标记 |
 
-截至本次源码快照，第一期有 **10 款模型的真实答卷**。新一期挑战题单独版本管理；动态鹈鹕页中的播放器是本站制作的题意示范，**不是模型测试成绩**。模型名称与请求条件按实际服务商记录展示。
+[当前成绩榜](https://modeltest.cc/#checkup/results) 汇总实测答卷。动态鹈鹕播放器为本站示范。模型名称、思考强度和测试入口按实测记录展示。
 
-## GPT‑6.2 Sol 与 Astra 对照
+## 历史记录与补测
 
 [查看线上对照](https://modeltest.cc/#checkup/codex-gpt62) · [查看公开题目与原答卷](dist/data/codex-gpt62-20261118.json)
 
@@ -28,7 +28,9 @@
 
 同系列同档位只展示已有完整答卷的最新版本。Terra 是独立档位，[GPT‑6.1 Terra](https://modeltest.cc/#checkup/model/gpt61-terra) 同题得 99 分，四个短题样例均为满分。
 
-[Grok 4.7](https://modeltest.cc/#checkup/model/grok47) 八题总分 73 分。鹈鹕题由 Grok 订阅 High 补测，得 5/10；斑马题 13/15。
+[Grok 4.7](https://modeltest.cc/#checkup/model/grok47) 的鹈鹕题使用 Grok 订阅 High，得 5/10。复核斑马原答卷后，本题修正为 14/15。
+
+[DeepSeek V4.1 Flash 的圣诞树](https://modeltest.cc/#checkup/agent-challenge/deepseek) 使用 DeepSeek Harness 和官方直连，High 档作品得 97/100。
 
 Grok 订阅 High 补测四个短题，推老板两关都是 100 分，齿轮两关为 100 和 90 分。
 

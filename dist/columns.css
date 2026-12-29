@@ -217,3 +217,12 @@ body.published-mode .work-detail>.column-link:last-child {margin-top:20px}
 @media(prefers-reduced-motion:reduce){body.published-mode .column-page * {transition:none!important;animation:none!important}}
 body.published-mode .effort-label {display:block;color:var(--muted);font-size:14px;font-weight:500;line-height:1.45}
 body.published-mode .answer-pane>.effort-label {margin-block:4px 10px}
+
+body.published-mode .score-parts {display:flex;align-items:baseline;gap:6px 18px;flex-wrap:wrap;color:var(--muted);font-size:15px;line-height:1.65;font-variant-numeric:tabular-nums}
+body.published-mode .score-parts span {white-space:nowrap}
+body.published-mode .score-parts b {font-weight:600;color:var(--ink)}
+body.published-mode .model-intro .score-parts,body.published-mode .compare-model-summary .score-parts {margin-top:14px}
+body.published-mode .column-model-card .score-parts {display:grid;gap:2px}
+body.published-mode .column-model-card .score-parts span {display:flex;justify-content:space-between}
+body.published-mode .column-page .studio-score-table .regular-col {font-weight:600;background:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+body.published-mode .column-page .studio-score-table td.regular-col {font-size:17px}

@@ -25,7 +25,7 @@ export function validateShortResults(results,bank){
   if(successes!==results.successfulRequests)throw Error('短题成功计数不符');return results;
 }
 export function shortOverview(bank,results){
-  return `<section class="short-overview"><p class="season-eyebrow">短题实测 · 独立计分</p><h2>这次，把老板推到岗，把齿轮修到能转。</h2><p>${(results?.modelCalls??0)+(results?.codexCalls??0)} 次实际请求 · 每题2个样例 · 程序按动作和约束判分，旧成绩保留。</p><div class="short-cards">${bank.tasks.map(t=>`<a href="#checkup/season/${e(t.id)}"><h3>${e(t.title)}</h3><p>${e(t.hook)}</p><strong>看题面、回放与实际答卷 →</strong></a>`).join('')}</div></section>`;
+  return `<section class="short-overview"><p class="season-eyebrow">短题实测 · 独立计分</p><h2>这次，把老板推到岗，把齿轮修到能转。</h2><p>${(results?.modelCalls??0)+(results?.codexCalls??0)} 份答卷 · 每题2个样例 · 程序按动作和约束判分，旧成绩保留。</p><div class="short-cards">${bank.tasks.map(t=>`<a href="#checkup/season/${e(t.id)}"><h3>${e(t.title)}</h3><p>${e(t.hook)}</p><strong>看题面、回放与实际答卷 →</strong></a>`).join('')}</div></section>`;
 }
 function modelsFor(results,task){
   const map=new Map();for(const r of results?.records||[])if(r.taskId===task.id){
@@ -55,7 +55,7 @@ function answers(task,results){
   if(!models.length)return '<p>模型答卷尚未采集；示意内容不参与成绩。</p>';
   return `<div class="short-table-wrap" tabindex="0" role="region" aria-label="${e(task.title)}独立成绩"><table class="short-table"><thead><tr><th>模型</th><th>内容 /80</th><th>格式 /10</th><th>交付 /10</th><th>本题 /100</th></tr></thead><tbody>${models.map(m=>{
     const s=modelScore(results,task,m.id);return `<tr><th scope="row">${e(m.name)}${effortBadge(...m.efforts)}</th>${s?`<td>${s.content}</td><td>${s.format}</td><td>${s.delivery}</td><td><strong>${s.total}</strong><br><small>${s.passed?'内容全过':'内容未全过'}</small></td>`:'<td colspan="4">未完成采集，不补零</td>'}</tr>`;
-  }).join('')}</tbody></table></div><p class="season-muted">每列为两个样例的平均分。内容全过要求两例均通过；每例仅一次采样，不是稳定性排名。接口错误或输出耗尽按本条件的交付失败记录，不能据此认定规划内容错误。</p>${models.map(m=>`<details class="short-model-answer"><summary>${e(m.name)} · 原始回答与判分</summary>${task.cases.map(c=>{
+  }).join('')}</tbody></table></div><p class="season-muted">每列为两个样例的平均分。内容全过要求两例均通过；按每组最近一次完整采集计分，GLM 5.3 Flash 已整组复测。接口错误或输出耗尽按本条件的交付失败记录，不能据此认定规划内容错误。</p>${models.map(m=>`<details class="short-model-answer"><summary>${e(m.name)} · 原始回答与判分</summary>${task.cases.map(c=>{
     const r=results.records.find(r=>r.modelId===m.id&&r.caseId===c.id);if(!r)return `<p>${e(c.label)}：未发送</p>`;
     return `<section><h4>${e(c.label)} · ${r.grade.total}/100</h4>${effortBadge(r.effort)}<p>内容 ${r.grade.content}/80 · 格式 ${r.grade.format}/10 · 交付 ${r.grade.delivery}/10 · ${e(r.status)}${r.error?' · '+e(r.error):''}</p><pre>${e(r.output||'正文为空')}</pre><p>${e(gradeExplanation(task,r.grade))}</p>${r.previousGrade&&r.previousGrade.total!==r.grade.total?`<p>初版试评分 ${r.previousGrade.total} → 当前 ${r.grade.total}；仅修订判分，未重新采样。</p>`:''}<button type="button" data-short-view="${e(m.id)}" data-short-case-id="${e(c.id)}">在上方回放这份答卷 ↑</button><details><summary>本次请求与核验信息</summary>${requestDetails(r)}</details></section>`;
   }).join('')}</details>`).join('')}`;

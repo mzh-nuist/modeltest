@@ -1,5 +1,5 @@
 import {esc as escape} from './lib.js?v=20261101-short1';
-import {extractDrawing} from './completed-suite.js?v=20261125-effort1';
+import {extractDrawing} from './completed-suite.js?v=20261230-high1';
 import {previewableCheckupSVG} from './checkup-data.js?v=20261101-short1';
 import {arrowRight} from './ui-icons.js?v=20261101-short1';
 import {effortBadge} from './thinking-effort.js?v=20261125-effort1';
@@ -63,7 +63,7 @@ const brand = `<span class="model-badge brand-openai" aria-hidden="true"><img sr
 const modelName = model => `${brand}<span>${escape(model.name)}</span>`;
 const title = (caption = '') => `
   <header class="column-heading">
-    <p class="column-kicker">同题对照</p>
+    <p class="column-kicker">历史答卷 · 旧版八题</p>
     <h1>GPT‑6.2 Sol 对上 Astra</h1>
     ${caption ? `<p>${escape(caption)}</p>` : ''}
   </header>`;
@@ -118,15 +118,16 @@ export function renderCodexComparison(data) {
   const total = index => main.reduce((sum, item) => sum + item.answers[index].score, 0);
   const receipt = main.find(item => item.id === 'receipt');
   return `<div class="column-page codex-comparison">
-    ${title('同一套题、同样的 High 档。')}
+    ${title('当时的第 2、3 题是推理纠错和定点改字。现榜已换成圣诞树配乐和并发缓存。')}
+    <a class="column-link" href="#checkup/compare/gpt62-sol/gpt62-astra">查看新版对比 ${arrowRight}</a>
     <div class="codex-grid">${models.map((model, index) => `<section class="panel codex-score">
       <h2 class="column-model">${modelName(model)}</h2>
       <p>${points(total(index), 100)}</p>
-      <span>八题总分</span>
+      <span>旧版八题总分</span>
       ${effortBadge(data.reasoningEffort)}
     </section>`).join('')}</div>
     <section class="column-section">
-      ${heading('01', '差在这道账单题')}
+      ${heading('01', '旧版的 20 分差距来自账单题')}
       <div class="codex-receipt">
         <a href="assets/receipt-chilli-pork.png" class="codex-bill"><img src="assets/receipt-chilli-pork.png"
           width="1320" height="1149" alt="辣椒炒肉账单原图"><span>查看账单原图 ${arrowRight}</span></a>
@@ -141,7 +142,7 @@ export function renderCodexComparison(data) {
       </div>
     </section>
     <section class="column-section">
-      ${heading('02', '八题成绩与原答卷')}
+      ${heading('02', '旧版成绩与原答卷')}
       <div class="codex-row-label" aria-hidden="true"><span>测试题</span>${models.map(model => `<span>${escape(model.name)}</span>`).join('')}</div>
       ${main.map(item => caseRow(item, models)).join('')}
     </section>

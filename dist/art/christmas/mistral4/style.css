@@ -1,0 +1,71 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  min-height: 100vh;
+  background: radial-gradient(120% 100% at 50% 0%, #1c3d49 0%, #13252c 55%, #0c181e 100%);
+  color: #fff;
+  font: 17px/1.5 system-ui, sans-serif;
+}
+/* 宽度同时受视口高度约束，保证桌面端树和控制区一屏可见 */
+main {
+  max-width: min(54rem, calc((100vh - 11rem) * 9 / 7), 100vw);
+  margin: auto;
+  padding: 1rem;
+}
+h1 {
+  margin: 0.2rem 0 0.8rem;
+  text-align: center;
+  font-size: clamp(1.1rem, 2.6vw, 1.55rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+#stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 7;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #0b1a26;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+#scene { display: block; width: 100%; height: 100%; }
+.controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem 0.9rem;
+  margin-top: 0.9rem;
+}
+#play {
+  font: inherit;
+  font-weight: 600;
+  min-width: 5.5rem;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(180deg, #e5484d, #b81f2d);
+  color: #fff;
+  cursor: pointer;
+}
+#play:hover { filter: brightness(1.12); }
+#play:active { transform: translateY(1px); }
+.seek-label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex: 1 1 220px;
+  min-width: 190px;
+}
+#seek { flex: 1; min-width: 0; height: 2rem; accent-color: #ffd166; cursor: pointer; }
+.time {
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+:focus-visible { outline: 3px solid #ffd989; outline-offset: 3px; border-radius: 8px; }
+@media (max-width: 480px) {
+  main { padding: 0.7rem; }
+  .controls { gap: 0.55rem 0.7rem; }
+  .time { flex-basis: 100%; text-align: right; }
+}

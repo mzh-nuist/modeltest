@@ -138,10 +138,10 @@ test('Grok shows usable replies but leaves missing delivery unscored and off the
   const grok = validateCodexComparison(source, ['xai/grok-4.7'], 'CommandCode API');
   const {data, book} = publishCodexMain(historical, grok, checkup);
   const row = book.models.at(-1);
-  assert.deepEqual([row.items[5].score,row.items[6].score,row.items[7].score], [null,0,13*2/15]);
+  assert.deepEqual([row.items[5].score,row.items[6].score,row.items[7].score], [null,0,14*2/15]);
   assert.equal(weightedSummary(book, row).finalScore, null);
   assert.equal(weightedSummary(book, row).graded, 7);
-  assert.equal(weightedSummary(book, row).earned, 68);
+  assert.equal(weightedSummary(book, row).earned, 69);
   assert.equal(data.totalRequests - historical.data.totalRequests, 13);
   assert.equal(data.successfulRequests - historical.data.successfulRequests, 12);
   const markup = studioArchive(data, book);
@@ -178,5 +178,5 @@ test('a Grok subscription retest preserves the original request count and identi
   const detail = publishedModel(data, checkup, 'grok47', book);
   assert.match(detail, /High · 含补测/);
   assert.match(detail, /Grok 订阅 · Responses · High · 请求参数 max_output_tokens = 16,384/);
-  assert.equal(weightedSummary(book, book.models.at(-1)).finalScore, 73);
+  assert.equal(weightedSummary(book, book.models.at(-1)).finalScore, 74);
 });

@@ -117,10 +117,10 @@ export function renderChristmasChallenge(data, selected, modelId) {
   const runs = data.runs;
   const pieces = runs.filter(run => run.frontend.work);
   if (selected === 'cache') {
-    const run = runs.find(row => row.modelId === modelId);
+    const run = runs.find(row => row.modelId === modelId) || (modelId==='gpt62-astra' && runs.find(row=>row.modelId==='gpt63-astra')) || (modelId==='claude-sonnet55' && runs.find(row => row.modelId==='claude-sonnet56'));
     if (run) return cachePage(data,run);
   }
-  const found = selected && pieces.find(run => run.frontend.work === selected);
+  const found = selected && pieces.find(run => run.frontend.work === (selected==='astra' && pieces.some(r=>r.frontend.work==='astra63')?'astra63':selected==='sonnet' && pieces.some(r=>r.frontend.work==='sonnet56')?'sonnet56':selected));
   if (found) return player(found);
   if (selected && selected!=='christmas' && !(selected==='cache'&&!modelId)) return `<div class="column-page studio-home christmas-challenge"><header class="column-heading">
     <a class="column-link" href="${route}">← 圣诞树与并发缓存</a><h1>未找到这份挑战答卷</h1></header></div>`;

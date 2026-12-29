@@ -1,0 +1,110 @@
+* { box-sizing: border-box; }
+html { background: #081125; }
+body {
+  margin: 0;
+  color: #fff;
+  font: 16px/1.5 system-ui, sans-serif;
+  background: radial-gradient(ellipse at 50% 30%, #1b3152, #081125 70%);
+}
+main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: .65rem;
+  width: 100%;
+  max-width: 54rem;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 30rem;
+  margin: auto;
+  padding: .7rem 1rem .8rem;
+}
+h1 {
+  margin: 0;
+  text-align: center;
+  color: #ffe6ad;
+  font: 700 clamp(1.15rem, 3.5vw, 1.55rem)/1.4 "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+  letter-spacing: .18em;
+}
+#stage {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 20rem;
+  overflow: hidden;
+  border: 1px solid #e9c6766b;
+  border-radius: 18px;
+  background: #0d2443;
+  box-shadow: 0 14px 40px #0007, inset 0 0 0 1px #fff1;
+}
+#stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+.controls {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .7rem;
+}
+button {
+  min-width: 4.6rem;
+  min-height: 44px;
+  padding: .35rem 1rem;
+  border: 1px solid #f2ce7d;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+#play { background: linear-gradient(#ffe19a, #eeb13f); color: #3b1a12; }
+#replay { background: transparent; color: #ffe4a8; }
+button:hover { filter: brightness(1.12); }
+:focus-visible { outline: 3px solid #ffd989; outline-offset: 3px; }
+
+.timeline { min-width: 0; }
+.seek-label { display: block; }
+#seek {
+  --done: 0%;
+  display: block;
+  width: 100%;
+  height: 30px;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+#seek::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, #f4c55e var(--done), #ffffff30 var(--done));
+}
+#seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -7px;
+  border: 3px solid #fff3cf;
+  border-radius: 50%;
+  background: #d83b4a;
+}
+#seek::-moz-range-track { height: 6px; border-radius: 9px; background: #ffffff30; }
+#seek::-moz-range-progress { height: 6px; border-radius: 9px; background: #f4c55e; }
+#seek::-moz-range-thumb { width: 15px; height: 15px; border: 3px solid #fff3cf; border-radius: 50%; background: #d83b4a; }
+
+/* 段落刻度：8.4s 与 17.35s */
+.marks { position: relative; height: 1rem; color: #b9c9e0; font-size: .72rem; line-height: 1rem; }
+.marks span { position: absolute; white-space: nowrap; }
+.marks span:nth-child(1) { left: 0; }
+.marks span:nth-child(2) { left: 44.2%; }
+.marks span:nth-child(3) { right: 0; }
+#clock { min-width: 7.2em; text-align: right; font-size: .85rem; font-variant-numeric: tabular-nums; color: #d8e3f5; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 600px) {
+  main { padding: .5rem .65rem .7rem; gap: .5rem; }
+  #stage { max-height: 150vw; border-radius: 14px; }
+  .controls { grid-template-columns: auto auto 1fr; gap: .35rem .6rem; }
+  .timeline { grid-column: 1 / -1; grid-row: 1; padding: 0 2px; }
+  #play { grid-column: 1; grid-row: 2; }
+  #replay { grid-column: 2; grid-row: 2; }
+  #clock { grid-column: 3; grid-row: 2; justify-self: end; }
+}

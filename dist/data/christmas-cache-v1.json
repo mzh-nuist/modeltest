@@ -200,55 +200,6 @@
       }
     },
     {
-      "modelId": "claude-sonnet55",
-      "name": "Claude Sonnet 5.5",
-      "harness": "Claude Code · CC Switch GOAT",
-      "effort": "high",
-      "frontend": {
-        "score": 97,
-        "music": 45,
-        "visual": 37,
-        "utility": 15,
-        "work": "sonnet",
-        "comment": "前段和快段的主树响应清楚，高音逐个带动不同挂灯。快段光环与配色变化明显，尾奏收为暖光和祝福。枝叶、积雪、灯饰有层次，背景细节较少。"
-      },
-      "backend": {
-        "score": 100,
-        "groups": [
-          {
-            "title": "基础 LRU、原引用与空值",
-            "points": 20,
-            "score": 20
-          },
-          {
-            "title": "TTL 边界和后台刷新",
-            "points": 20,
-            "score": 20
-          },
-          {
-            "title": "同键合并与跨键并发",
-            "points": 20,
-            "score": 20
-          },
-          {
-            "title": "覆盖与失效切代",
-            "points": 15,
-            "score": 15
-          },
-          {
-            "title": "过期优先驱逐、驱逐中刷新隔离",
-            "points": 10,
-            "score": 10
-          },
-          {
-            "title": "失败恢复、原异常和状态接口",
-            "points": 15,
-            "score": 15
-          }
-        ]
-      }
-    },
-    {
       "modelId": "kimi-k31-pro",
       "name": "Kimi K3.1 Pro",
       "harness": "Kimi Code CLI · GOAT",
@@ -546,11 +497,15 @@
     {
       "modelId": "deepseek-v41-flash",
       "name": "DeepSeek V4.1 Flash",
-      "harness": "DeepSeek Harness · GOAT",
+      "harness": "DeepSeek Harness · 前端官方直连，后端 GOAT",
       "effort": "high",
       "frontend": {
-        "status": "未完成",
-        "note": "本次响应在服务商报告输出 65,536 token 时截断，缺少可评分的交付。"
+        "score": 97,
+        "music": 43,
+        "visual": 39,
+        "utility": 15,
+        "work": "deepseek",
+        "comment": "重拍驱动树冠与星顶，铃声触发局部光圈。由冷色开场过渡至快段与金色尾幕，树形较规则，手机上信息和控件清晰。 三个交付文件均已写入并通过独立验收。收尾请求触及本地预算保护，未取得最终完成标记。"
       },
       "backend": {
         "score": 100,
@@ -636,6 +591,199 @@
             "score": 15
           }
         ]
+      }
+    },
+    {
+      "modelId": "glm54",
+      "name": "GLM-5.4",
+      "harness": "ZCode · GOAT",
+      "effort": "high",
+      "frontend": {
+        "score": 92,
+        "music": 41,
+        "visual": 36,
+        "utility": 15,
+        "work": "glm54",
+        "comment": "重拍时树顶和灯串呼吸，快段出现极光。铃声对应的局部变化较弱，枝叶层次偏平。"
+      },
+      "backend": {
+        "score": 100,
+        "groups": [
+          {
+            "title": "基础 LRU、原引用与空值",
+            "points": 20,
+            "score": 20
+          },
+          {
+            "title": "TTL 边界和后台刷新",
+            "points": 20,
+            "score": 20
+          },
+          {
+            "title": "同键合并与跨键并发",
+            "points": 20,
+            "score": 20
+          },
+          {
+            "title": "覆盖与失效切代",
+            "points": 15,
+            "score": 15
+          },
+          {
+            "title": "过期优先驱逐、驱逐中刷新隔离",
+            "points": 10,
+            "score": 10
+          },
+          {
+            "title": "失败恢复、原异常和状态接口",
+            "points": 15,
+            "score": 15
+          }
+        ]
+      }
+    },
+    {
+      "modelId": "claude-sonnet56",
+      "name": "Claude Sonnet 5.6",
+      "harness": "Claude Code · GOAT",
+      "effort": "high",
+      "frontend": {
+        "score": 99,
+        "music": 44,
+        "visual": 40,
+        "utility": 15,
+        "work": "sonnet56",
+        "comment": "重拍带动树冠和星光，高音在枝头逐个亮起，快段出现极光与烟花。末段祝福和星顶较近。"
+      },
+      "backend": {
+        "score": 100,
+        "groups": [
+          {
+            "title": "基础 LRU、原引用与空值",
+            "points": 20,
+            "score": 20
+          },
+          {
+            "title": "TTL 边界和后台刷新",
+            "points": 20,
+            "score": 20
+          },
+          {
+            "title": "同键合并与跨键并发",
+            "points": 20,
+            "score": 20
+          },
+          {
+            "title": "覆盖与失效切代",
+            "points": 15,
+            "score": 15
+          },
+          {
+            "title": "过期优先驱逐、驱逐中刷新隔离",
+            "points": 10,
+            "score": 10
+          },
+          {
+            "title": "失败恢复、原异常和状态接口",
+            "points": 15,
+            "score": 15
+          }
+        ]
+      }
+    },
+    {
+      "modelId": "qwen4-max",
+      "name": "Qwen 4 Max",
+      "harness": "Qwen Code · GOAT",
+      "effort": "high",
+      "frontend": {
+        "status": "未完成",
+        "note": "收到限流提示时文件尚未写完，暂不计分。"
+      },
+      "backend": {
+        "score": 100,
+        "groups": [
+          {
+            "title": "基础 LRU、原引用与空值",
+            "points": 20,
+            "score": 20
+          },
+          {
+            "title": "TTL 边界和后台刷新",
+            "points": 20,
+            "score": 20
+          },
+          {
+            "title": "同键合并与跨键并发",
+            "points": 20,
+            "score": 20
+          },
+          {
+            "title": "覆盖与失效切代",
+            "points": 15,
+            "score": 15
+          },
+          {
+            "title": "过期优先驱逐、驱逐中刷新隔离",
+            "points": 10,
+            "score": 10
+          },
+          {
+            "title": "失败恢复、原异常和状态接口",
+            "points": 15,
+            "score": 15
+          }
+        ]
+      }
+    },
+    {
+      "modelId": "mistral-large4",
+      "name": "Mistral Large 4",
+      "harness": "Mistral Vibe · GOAT",
+      "effort": "high",
+      "frontend": {
+        "score": 81,
+        "music": 38,
+        "visual": 33,
+        "utility": 10,
+        "work": "mistral4",
+        "comment": "快段和尾段有明显色调变化，灯光跟拍，局部铃音较难分辨。枝叶较简单，重播验收未通过。"
+      },
+      "backend": {
+        "score": 100,
+        "groups": [
+          {
+            "title": "基础 LRU、原引用与空值",
+            "points": 20,
+            "score": 20
+          },
+          {
+            "title": "TTL 边界和后台刷新",
+            "points": 20,
+            "score": 20
+          },
+          {
+            "title": "同键合并与跨键并发",
+            "points": 20,
+            "score": 20
+          },
+          {
+            "title": "覆盖与失效切代",
+            "points": 15,
+            "score": 15
+          },
+          {
+            "title": "过期优先驱逐、驱逐中刷新隔离",
+            "points": 10,
+            "score": 10
+          },
+          {
+            "title": "失败恢复、原异常和状态接口",
+            "points": 15,
+            "score": 15
+          }
+        ],
+        "note": "收尾响应未取得完成标记。已写入的缓存文件通过独立脚本复核，计入实测分。"
       }
     }
   ]

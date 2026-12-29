@@ -1,9 +1,9 @@
 import {answerEffort,effortBadge} from './thinking-effort.js?v=20261125-effort1';
 import {arrowUpRight,arrowRight} from './ui-icons.js?v=20261101-short1';
-import {weightedSummary,points,formatPoints,siteStars} from './weighted-score.js?v=20261123-suite2';
-import {extractDrawing} from './completed-suite.js?v=20261125-effort1';
+import {weightedSummary,scoreParts,scorePartsLabel,points,formatPoints,siteStars} from './weighted-score.js?v=20261230-high1';
+import {extractDrawing} from './completed-suite.js?v=20261230-high1';
 import {previewableCheckupSVG} from './checkup-data.js?v=20261101-short1';
-import {modelBadge} from './model-identity.js?v=20261118-models4';
+import {modelBadge} from './model-identity.js?v=20261230-high1';
 
 const e=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const url=(route='')=>'#checkup'+(route?'/'+route:'');
@@ -14,7 +14,7 @@ const taskHref=task=>task.destination||url(task.id);
 const artTasks={zebra:{name:'斑马奔跑',title:'草原上，谁的斑马跑起来了？',prompt:'画一只在非洲稀树草原上奔跑的斑马。'},visual:{name:'鹈鹕骑车',title:'会画鸟，也要会骑车。',prompt:'画鹈鹕骑自行车：脚踩踏板、翅膀扶把、坐在车座上。'}};
 const link=(route,label)=>`<a class="column-link" href="${url(route)}">${label} ${arrowRight}</a>`;
 const christmasLink=()=>link('agent-challenge','圣诞树与并发缓存');
-const codexLink=()=>link('codex-gpt62','新实测 · GPT‑6.2 Sol 对 Astra');
+const codexLink=()=>link('codex-gpt62','旧版对比 · GPT‑6.2 Sol 对 Astra');
 const modelEffort=row=>effortBadge(...row.items.map(answerEffort));
 const modelLink=(model,label)=>`<a class="column-model" href="${url('model/'+model.id)}">${modelBadge(model.id)}<span>${e(model.name)}${label}</span></a>`;
 const pageHead=(label,title,description)=>`<header class="column-heading"><div><p class="column-kicker">${label}</p><h1>${title}</h1><p>${description}</p></div></header>`;
@@ -53,7 +53,7 @@ function rankedModels(data,book){
 }
 function modelCards(data,book){
   return rankedModels(data,book).map(({model,row,score})=>{
-    return `<a class="column-model-card" href="${url('model/'+model.id)}"><span class="column-model">${modelBadge(model.id)}<span>${e(model.name)}${modelEffort(row)}</span></span><span class="model-card-score"><strong>${score.finalScore===null?'—':formatPoints(score.finalScore)}</strong><small>/ 100</small></span><span class="model-card-footer">${siteStars(book,row)}<span class="card-open">看答卷 ${arrowRight}</span></span></a>`;
+    return `<a class="column-model-card" href="${url('model/'+model.id)}"><span class="column-model">${modelBadge(model.id)}<span>${e(model.name)}${modelEffort(row)}</span></span><span class="model-card-score"><strong>${score.finalScore===null?'—':formatPoints(score.finalScore)}</strong><small>/ 100</small></span>${scorePartsLabel(book,row)}<span class="model-card-footer">${siteStars(book,row)}<span class="card-open">看答卷 ${arrowRight}</span></span></a>`;
   }).join('');
 }
 function pendingModels(data,book){
@@ -77,8 +77,33 @@ function pendingModels(data,book){
   }).join('')}</div></section>`;
 }
 export function studioScores(data,book,{filter='all'}={}){
-  const rows=data.models.map(m=>({m,row:book.models.find(r=>r.modelId===m.id)})).filter(({row})=>weightedSummary(book,row).complete).sort((a,b)=>weightedSummary(book,b.row).earned-weightedSummary(book,a.row).earned).filter(x=>filter!=='passed'||weightedSummary(book,x.row).qualified);
-  return `<table class="studio-score-table" aria-label="八项百分制成绩"><thead><tr><th class="rank-col">#</th><th>模型</th><th class="total-col">总分</th>${book.tasks.map((task,j)=>`<th class="metric-col">${e(taskLabel(task,j))}<small>满分 ${task.weight}</small></th>`).join('')}<th class="stars-col">本站星级</th><th><span class="sr-only">答卷</span></th></tr></thead><tbody>${rows.map(({m,row},i)=>{const s=weightedSummary(book,row);return `<tr><td class="rank-col">${String(i+1).padStart(2,'0')}</td><th scope="row">${modelLink(m,modelEffort(row))}</th><td class="total-col"><strong>${s.finalScore===null?'—':formatPoints(s.finalScore)}</strong></td>${row.items.map((x,j)=>`<td class="metric-col"><a class="metric ${statusClass(x)}" href="${x.score!==null&&x.evidenceLink?e(x.evidenceLink):taskHref(book.tasks[j])}" aria-label="${e(taskLabel(book.tasks[j],j))} ${x.score===null?'待评':formatPoints(points(x.score,book.tasks[j].weight))+' / '+book.tasks[j].weight+'分'}">${x.score===null?'—':formatPoints(points(x.score,book.tasks[j].weight))}</a></td>`).join('')}<td class="stars-col">${siteStars(book,row)}</td><td class="row-link"><a href="${url('model/'+m.id)}" aria-label="查看${e(m.name)}答卷">${arrowUpRight}</a></td></tr>`;}).join('')}${rows.length?'':'<tr><td colspan="13">当前筛选下暂无模型。</td></tr>'}</tbody></table>`;
+  const rows=rankedModels(data,book).filter(({score})=>filter!=='passed'||score.qualified);
+  // Keep the receipt next to the regular subtotal. Link each score to its
+  // original task index, including the agent evidence links.
+  const tasks=book.tasks.map((task,index)=>({task,index}));
+  const receipt=book.agentTasks&&tasks.find(({task})=>task.id==='receipt');
+  const regular=tasks.filter(entry=>entry!==receipt);
+  const columns=receipt?[receipt,...regular]:tasks;
+  const subtotal=receipt?`<th class="regular-col">常规七题<small>满分 ${regular.reduce((sum,{task})=>sum+task.weight,0)}</small></th>`:'';
+  const head=columns.map(({task,index})=>`<th class="metric-col">${e(taskLabel(task,index))}<small>满分 ${task.weight}</small></th>`).join('');
+  const body=rows.map(({model,row,score},i)=>{
+    const parts=scoreParts(book,row);
+    const cells=columns.map(({task,index})=>{
+      const item=row.items[index],value=formatPoints(points(item.score,task.weight));
+      const href=item.evidenceLink||taskHref(task);
+      return `<td class="metric-col"><a class="metric ${statusClass(item)}" href="${e(href)}" aria-label="${e(taskLabel(task,index))} ${value} / ${task.weight}分">${value}</a></td>`;
+    }).join('');
+    return `<tr><td class="rank-col">${String(i+1).padStart(2,'0')}</td>
+      <th scope="row">${modelLink(model,modelEffort(row))}</th>
+      <td class="total-col"><strong>${formatPoints(score.finalScore)}</strong></td>
+      ${parts?`<td class="regular-col">${formatPoints(parts.regular)}</td>`:''}${cells}
+      <td class="stars-col">${siteStars(book,row)}</td>
+      <td class="row-link"><a href="${url('model/'+model.id)}" aria-label="查看${e(model.name)}答卷">${arrowUpRight}</a></td></tr>`;
+  }).join('');
+  return `<table class="studio-score-table" aria-label="八项百分制成绩"><thead><tr>
+    <th class="rank-col">#</th><th>模型</th><th class="total-col">总分</th>${subtotal}${head}
+    <th class="stars-col">本站星级</th><th><span class="sr-only">答卷</span></th>
+    </tr></thead><tbody>${body||`<tr><td colspan="${columns.length+(receipt?6:5)}">当前筛选下暂无模型。</td></tr>`}</tbody></table>`;
 }
 export function studioQuestions(book){
   return book.tasks.map((t,i)=>`<a class="question-row" href="${taskHref(t)}"><span class="q-num">0${i+1}</span><div><span class="q-category">${e(taskLabel(t,i))}</span><h3>${e(t.agentKey?t.title:titles[i])}</h3></div><span class="q-weight">${t.weight}<small>分</small></span><span class="q-arrow" aria-hidden="true">${arrowRight}</span></a>`).join('');
@@ -90,7 +115,7 @@ function measurementOverview(data,book){
   return measured===graded?`${measured} 款已测${data.models.length>measured?' · '+(data.models.length-measured)+' 款待测':''}`:`${measured} 款已实测 · ${graded} 款已评分 · ${measured-graded} 款待复核 · ${data.models.length-measured} 款待测`;
 }
 export function studioArchive(data,book,preferences={}){
-  return `<div class="studio-home column-page">${pageHead('01 / 模型测评',book.agentTasks?'八题实测榜':'八道日常题，看看谁更靠谱。',`${measurementOverview(data,book)} · 满分 100`)}<div class="column-actions">${link('compare','模型对比')}${link('how','题目与评分')}${christmasLink()}${book.agentTasks?'':link('harness','三道工程实测')+codexLink()}</div><section class="column-section">${sectionHead('01','八项成绩')}<div class="score-scroll" tabindex="0" role="region" aria-label="八项成绩，可横向滚动">${studioScores(data,book,preferences)}</div><p class="column-note">${book.agentTasks?'前端和后端各按原始分 ÷ 10 折算。八题都出分才列入排名。':'日常榜总分只计下列八题。'}80 分合格，90 分优秀。</p><details class="column-disclosure"><summary>评分说明</summary><p>思考强度按请求时的设置标注。不同平台的同名档位各自定义。</p><p>原答卷与原分保留。除逐字改写外默认由助手初评，站长确认的单项另有标注。账单整活题按出题者约定的“1份”计分，票据层级与参考依据仍待核实，不代表整体图像能力。</p>${link('how','查看完整评分标准')}</details></section><div class="column-model-grid">${modelCards(data,book)}</div>${pendingModels(data,book)}<section class="column-section">${sectionHead('02','这次测了什么？','season/dynamic-pelican','动态鹈鹕题面')}<div id="question-list">${studioQuestions(book)}</div></section></div>`;
+  return `<div class="studio-home column-page">${pageHead('01 / 模型测评',book.agentTasks?'八题实测榜':'八道日常题，看看谁更靠谱。',`${measurementOverview(data,book)} · 满分 100`)}<div class="column-actions">${link('compare','模型对比')}${link('how','题目与评分')}${christmasLink()}${book.agentTasks?'':link('harness','三道工程实测')+codexLink()}</div><section class="column-section">${sectionHead('01','八项成绩')}<div class="score-scroll" tabindex="0" role="region" aria-label="八项成绩，可横向滚动">${studioScores(data,book,preferences)}</div><p class="column-note">${book.agentTasks?'常规七题 80 分，账单整活 20 分。八题评完后排名。':'日常榜总分只计下列八题。'}80 分合格，90 分优秀。</p><details class="column-disclosure"><summary>评分说明</summary><p>思考强度按请求时的设置标注。不同平台的同名档位各自定义。</p><p>账单整活按出题者约定的“1 份”计分。票据层级尚未核实，这题单列 20 分。</p>${link('how','查看完整评分标准')}</details></section><div class="column-model-grid">${modelCards(data,book)}</div>${pendingModels(data,book)}<section class="column-section">${sectionHead('02','这次测了什么？','season/dynamic-pelican','动态鹈鹕题面')}<div id="question-list">${studioQuestions(book)}</div></section></div>`;
 }
 export function studioHome(data,book,{shortHighlights=[],agentRun}={}){
   const catalog=drawingCatalog(data,book);

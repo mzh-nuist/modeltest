@@ -91,7 +91,7 @@ test('controller supports all column routes and old play links show identified w
     globalThis.location.hash='#checkup/model/grok47';
     const grok=controller.render(['model','grok47']);
     assert.equal((grok.match(/思考强度 High/g)||[]).length,9);
-    assert.match(grok,/八题总分[\s\S]*?<strong>72\.7<\/strong>/);
+    assert.match(grok,/八题总分[\s\S]*?<strong>73\.7<\/strong>/);
     assert.match(grok,/id="answer-christmas"[\s\S]*?计入本榜 9\.7 \/ 10/);
     assert.match(grok,/id="answer-cache"[\s\S]*?计入本榜 10 \/ 10/);
     assert.doesNotMatch(grok,/answer-reasoning|answer-edit/);
@@ -119,8 +119,9 @@ test('controller supports all column routes and old play links show identified w
     }
     const current=mergeHighExpanded(load(),read('high-expanded.json'),bank);
     const pelican=controller.render(['works','visual']);
+    assert.doesNotMatch(pelican,/claude-sonnet55/);
     for(const {model} of drawingCatalog(current.data,current.book).visual){
-      assert.ok(pelican.includes(`href="#checkup/works/visual/${model.id}"`));
+      assert.ok(pelican.includes(`href="#checkup/works/visual/${model.id==='claude-sonnet55'?'claude-sonnet56':model.id}"`));
     }
   }finally{globalThis.fetch=saved.fetch;globalThis.location=saved.location;globalThis.localStorage=saved.storage;}
 });

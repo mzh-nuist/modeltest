@@ -1,22 +1,23 @@
+import {mergeNativeMain,mergeNativeShort} from './native-high.js?v=20261230-high1';
 import {answerEffort,effortBadge} from './thinking-effort.js?v=20261125-effort1';
-import {validateShortBank,validateShortResults,shortTaskPage,shortOverview,shortHighlights,bindShortChallenges} from './short-challenges.js?v=20261125-effort1';
+import {validateShortBank,validateShortResults,shortTaskPage,shortOverview,shortHighlights,bindShortChallenges} from './short-challenges.js?v=20261230-high1';
 import {mergeHighExpanded} from './high-expanded.js?v=20261125-effort1';
 import {validatePlayfulSeason,seasonPage,bindSeason} from './playful-season.js?v=20261123-suite2';
-import {studioModelPage,studioComparePage,bindAnswerNavigation} from './studio-pages.js?v=20261125-effort1';
+import {studioModelPage,studioComparePage,bindAnswerNavigation} from './studio-pages.js?v=20261230-high1';
 import {siteNotesPage} from './site-notes.js?v=20261127-links1';
-import {modelBadge} from './model-identity.js?v=20261118-models4';
-import {studioHome,studioArchive,studioWorks,studioRepairs} from './studio-home.js?v=20261125-effort1';
-import {createCodexComparison,loadComparisonBatches} from './codex-comparison.js?v=20261125-effort1';
+import {modelBadge} from './model-identity.js?v=20261230-high1';
+import {studioHome,studioArchive,studioWorks,studioRepairs} from './studio-home.js?v=20261230-high1';
+import {createCodexComparison,loadComparisonBatches} from './codex-comparison.js?v=20261230-high1';
 import {publishCodexMain,publishCodexShort} from './codex-publication.js?v=20261125-effort1';
-import {createChristmasChallenge,projectAgentTasks} from './christmas-challenge.js?v=20261125-effort1';
+import {createChristmasChallenge,projectAgentTasks} from './christmas-challenge.js?v=20261230-high1';
 import {createHarnessEval} from './harness-eval.js?v=20261125-effort1';
 import {modelPicker,bindModelPickers} from './model-picker.js?v=20261118-models4';
 import {validateHighSuite,projectHighSuite,highPanel} from './high-suite.js?v=20261125-effort1';
 import {EFFORTS,validateEffortMatrix,projectEffortMatrix,effortPanel,effortOverview} from './effort-matrix.js?v=20261125-effort1';
-import {extractDrawing,validateCompletedSuite,completionCard,completionComparison,zebraPage} from './completed-suite.js?v=20261125-effort1';
-import {validateWeightedSuite,weightedScoreboard,weightedSummary,weightedModelSummary,weightedDetails,weightedRubric,weightedGrade,points,formatPoints} from './weighted-score.js?v=20261123-suite2';
+import {extractDrawing,validateCompletedSuite,completionCard,completionComparison,zebraPage} from './completed-suite.js?v=20261230-high1';
+import {validateWeightedSuite,weightedScoreboard,weightedSummary,weightedModelSummary,weightedDetails,weightedRubric,weightedGrade,points,formatPoints} from './weighted-score.js?v=20261230-high1';
 import {receiptTeaser,createReceiptController} from './receipt-test.js?v=20261125-effort1';
-import {createAudienceController} from './traffic.js?v=20261124-goat1';
+import {createAudienceController} from './traffic.js?v=20261230-high1';
 import {validateCheckupBank,validateCheckupReport,previewableCheckupSVG,parseCheckupJSON} from './checkup-data.js?v=20261101-short1';
 import {checkupSVG} from './checkup-view.js?v=20261101-short1';
 import {validateDailyScores,suiteScoreboard,suiteScoreDetails,suiteSummary,personalStars,readRatings,saveRatings,suiteRubric} from './daily-score.js?v=20261101-short1';
@@ -53,7 +54,7 @@ const date=iso=>iso?new Date(iso).toLocaleString('zh-CN',{timeZone:'Asia/Shangha
 const header=(title,sub,actions='',modelId=null)=>`<div class="page-head"><div><div class="eyebrow">国产 AI 模型实测 / 逐风03 发起</div><h1${modelId?' class="model-title"':''}>${modelId?modelBadge(modelId):''}<span>${e(title)}</span></h1><p class="subtitle">${e(sub)}</p></div><div class="head-actions">${actions}</div></div>`;
 const tag=(label,type='review')=>`<span class="checkup-status checkup-${type}">${e(label)}</span>`;
 const pre=(v,isAnswer=true)=>`${isAnswer?'<p class="evidence-meta">模型原回答 · AI 生成</p>':''}<pre class="checkup-answer">${e(v||'本轮没有正文回答。')}</pre>`;
-const source=data=>`<p class="checkup-source"><span class="dot"></span> 实测答卷 · ${data.highOnly?data.models.filter(m=>m.report.runs.some(r=>r.status!=='not_run')).length+' / '+data.models.length:data.models.length} 个型号 · API ${data.totalRequests} 次请求${data.codexRequests?' · Codex '+data.codexRequests+' 轮':''} · ${data.highOnly?'日常榜批次':'历史批次'} ${e(data.codexDate||date(data.publishedAt))}</p><p class="evidence-meta">改字题逐字核对；其他文字和图形默认由助手初审；站长已复核的单项标注“站长确认”。单次样本不代表总体能力或长期降智。</p>`;
+const source=data=>data.nativeDate?`<p class="checkup-source">实测答卷 · ${data.models.length} 款模型 · 更新于 ${e(data.nativeDate)}</p><p class="evidence-meta">按回答和实际作品评分。测试入口、模型与请求条件见各自记录。单次结果无法证明长期表现。</p>`:`<p class="checkup-source"><span class="dot"></span> 实测答卷 · ${data.highOnly?data.models.filter(m=>m.report.runs.some(r=>r.status!=='not_run')).length+' / '+data.models.length:data.models.length} 个型号 · API ${data.totalRequests} 次请求${data.codexRequests?' · Codex '+data.codexRequests+' 轮':''} · ${data.highOnly?'日常榜批次':'历史批次'} ${e(data.codexDate||date(data.publishedAt))}</p><p class="evidence-meta">改字题逐字核对；其他文字和图形默认由助手初审；站长已复核的单项标注“站长确认”。单次样本不代表总体能力或长期降智。</p>`;
 const sourceDetails=data=>`<details class="publication-evidence"><summary>数据来源与评审说明</summary>${source(data)}</details>`;
 const condition=m=>m.collectionLabel?`<details class="pub-conditions"><summary>${e(m.collectionLabel)} 测试设置</summary><p>型号：${e(m.apiModel)} · ${e(m.checkedAt)}<br>${e(m.condition)}</p><a href="${e(m.collectionFile)}" download>下载本批原答卷 →</a></details>`:m.highOnly?`<details class="pub-conditions"><summary>HIGH测试入口与设置</summary><p>型号：${e(m.apiModel)}；服务商：${e(m.provider)}。<br>仅high，无客户端总时长限制。最大输出：${m.outputLimit===null?'未核实，因此未发送':m.outputLimit+' token（'+(m.outputLimitAuthority==='model-publisher'?'原厂文档':'服务商公开配置')+'）'+(m.outputPolicy==='budget-bounded-output'?'；本轮按预算逐次分配，实际 '+(m.actualOutputCaps.length?Math.min(...m.actualOutputCaps)+'—'+Math.max(...m.actualOutputCaps):'未发送'):'')}。<br>每项独立会话，多轮带本档真实历史；账单附原PNG。源文件摘要：${e(m.sourceDigest)}</p></details>`:m.selectedEffort?`<details class="pub-conditions"><summary>本档测试入口与设置</summary><p>型号：${e(m.apiModel)}；服务商：${e(m.provider)}。<br>当前查看：${e(m.selectedEffort)}；共同输出上限16384、300秒超时、无重试。<br>每项新会话，多轮题只携带本档真实历史；账单附原PNG。<br>参数已发送，上游实际强度未独立验证。源答卷摘要：${e(m.sourceDigest)}</p></details>`:`<details class="pub-conditions"><summary>测试入口与设置</summary><p>请求型号：${e(m.apiModel)}<br>服务商：${e(m.provider)}；日期：${e(date(m.checkedAt))}<br>首轮：服务商默认推理，输出上限 8192，180 秒超时，无重试。<br>画图补测：low 推理档，输出上限 32768，180 秒超时，单独一次。<br>多轮题携带前面每轮真实回答。源答卷摘要：<code>${e(m.sourceDigest.slice(0,16))}…</code>（用于追溯文件，不是上游身份认证）</p></details>`;
 const verdict=(m,i,book=null)=>{const score=book?.models.find(x=>x.modelId===m.id)?.items[i];if(score&&book.schemaVersion.startsWith('daily-weighted-')){const row=book.models.find(x=>x.modelId===m.id);const grade=weightedGrade(book,row,i);return tag(grade+' 分'+(score.score===null?'':score.score===2?' · 达成要求':score.score>0?' · 部分达成':' · 未达要求'),score.score===2?'normal':'review');}if(score)return tag(score.score===null?'待评':score.score+' / 2 · '+(score.score===2?'通过':score.score===1?'部分':'未通过'),score.score===2?'normal':'review');const c=m.checks[i];return c.label==='未完成'?tag('未完整交付'):c.label==='回答前后矛盾'?tag('回答矛盾','wrong'):tag(c.origin==='rule'?'逐字一致':'初审主要正常','normal');};
@@ -103,7 +104,7 @@ function historyPage(data,bank,book,section,modelId,ratings){
     }).join('')}</ul></section></div>`;
 }
 function comparison(data,bank,a,b,book=null){
- const latest=!a&&!b?['gpt62-sol','gpt62-astra'].map(id=>data.models.find(model=>model.id===id)):[];
+ const latest=!a&&!b?['gpt62-sol',data.models.some(m=>m.id==='gpt63-astra')?'gpt63-astra':'gpt62-astra'].map(id=>data.models.find(model=>model.id===id)):[];
  const one=data.models.find(model=>model.id===a)||latest[0]||data.models[0];
  const two=data.models.find(model=>model.id===b&&model.id!==one.id)||latest[1]||data.models.find(model=>model.id!==one.id);if(book?.highOnly)return studioComparePage(data,bank,book,one,two,sourceDetails(data)+`<details class="publication-evidence"><summary>双方测试设置与请求记录</summary>${[one,two].map(m=>`<h3>${e(m.name)}</h3>${highPanel(book,m.id)}${condition(m)}`).join('')}</details>`);return header('两个模型，同题对照','逐项对照回答、得分和绘图。')+sourceDetails(data)+`<div class="pub-selectors">${[one,two].map((m,i)=>modelPicker(data.models,m.id,i)).join('')}</div>`+(book?.schemaVersion?.startsWith('daily-weighted-')?`<div class="weighted-compare-totals">${[one,two].map(m=>{const summary=weightedSummary(book,book.models.find(r=>r.modelId===m.id));return `<div><span class="model-nameplate">${modelBadge(m.id)}<span>${e(m.name)}</span></span>${m.selectedEffort?' · '+e(m.selectedEffort):''}<strong>${summary.graded?formatPoints(summary.earned):'—'} / 100${summary.complete?'':' 暂得'}</strong><small>${summary.complete?e(summary.grade):'已评 '+summary.evaluated+' 分权重 · 待测 '+summary.remaining+' 分'}</small></div>`;}).join('')}</div>`:'')+bank.tasks.map((t,i)=>`<section class="panel"><div class="panel-head"><h2><a href="#checkup/${e(t.id)}">${e(t.title)}</a></h2></div><div class="panel-body"><details><summary>查看本项提问</summary>${promptBlock(t)}</details><div class="checkup-pair">${[one,two].map(m=>`<div><h3 class="model-heading">${modelBadge(m.id)}<span>${e(m.name)}</span> ${verdict(m,i,book)}</h3>${i===5?`<p>${m.selectedEffort?e(m.selectedEffort)+'档：':'首轮：'}${e(book?.models.find(x=>x.modelId===m.id)?.items[i].weightedNote||book?.models.find(x=>x.modelId===m.id)?.items[i].reason||m.checks[i].note)}</p>${supplementalPicture(m)}`:original(t,m.report.runs[i])}</div>`).join('')}</div></div></section>`).join('')+(book?.tasks?.length===8?completionComparison(book,data,[one,two],'receipt')+completionComparison(book,data,[one,two],'zebra'):book?.schemaVersion?.startsWith('daily-weighted-')?`<section class="panel"><div class="panel-head"><h2>账单图片识别 · 20分</h2></div><div class="panel-body"><div class="checkup-pair">${[one,two].map(m=>`<div><h3 class="model-heading">${modelBadge(m.id)}<span>${e(m.name)}</span></h3><p>待测 / 20分。没有原图测试答卷。</p></div>`).join('')}</div><a href="#checkup/receipt">查看原图与评分标准 ↗</a></div></section>`:'');}
 function method(data){if(data.highOnly)return header('题目与评分','八题实测榜的第 2、3 题已换成圣诞树配乐与并发缓存。短题另计。')+`<section class="panel"><div class="panel-body checkup-how"><ol class="method-steps"><li><strong>八题实测榜。</strong>八题合计 100 分。前端和后端各取 Agent 原分 ÷ 10。八题都出分才排名和评星。80 分合格、90 分优秀。</li><li><strong>分数来自实际答卷。</strong>前端看音乐同步、画面和实际播放，后端用程序校验并发、过期与缓存状态。账单按本站约定评分。部分交付异常经复核后仍可评分，详情页注明判分依据。</li><li><strong>每批保留自己的测试设置。</strong>思考强度按发送时的设置标注。两道工程题使用各模型对应的 Agent harness。待测或待复核的分数留空。</li></ol><p><a href="#checkup/agent-challenge">圣诞树与并发缓存 →</a> · <a href="#checkup/harness">三道工程实测 →</a> · <a href="#checkup/season">短题与开发题 →</a></p></div></section>`+sourceDetails(data)+`<details class="publication-evidence"><summary>原始答卷与历史题目</summary><p><a href="data/christmas-cache-v1.json" download>圣诞树及并发缓存评分</a> · <a href="data/high-suite.json" download>基础批次</a> · <a href="data/high-expanded.json" download>扩展批次</a> · <a href="#checkup/history">历史记录</a></p><p><a href="#checkup/reasoning">旧题：推理纠错</a> · <a href="#checkup/edit">旧题：定点改字</a>。</p></details>`;if(data.effortMatrix)return header('三档怎么测，最高分怎么算','同一模型三档各跑完整八项，不组合每题最高分。')+sourceDetails(data)+`<section class="panel"><div class="panel-body checkup-how"><ol><li>五个型号分别显式发送low、medium、high。每档完整八项，改字两轮、记忆五轮，最多13次请求；整批最多195次。</li><li>所有档统一输出上限16384、300秒超时，无重试。每项独立会话，多轮题只使用本档前面的真实回答；账单附原PNG。</li><li>同一评分标准和权重，得到每档独立总分。三档评完后取完整总分最高档；同分依次优先low、medium、high。未测和待复核保留空值，不用旧默认档填补。</li><li>接口接受参数不等于独立证实上游采用该强度。报错和超时保留，本条件下交付失败计0，不声称是内容错误；不支持未经证实就不写“不支持”。</li><li>改字逐字比对，其余助手按原答卷初评，图形实际渲染查看；未冒充站长人工确认。SVG构图不等同于原生图片生成。</li></ol><p>本轮已发送${data.totalRequests}次，${data.successfulRequests}次成功。三档取最高属于择优展示，不能解释成平均或长期稳定性。新输出上限和超时与历史不同，不直接比较成降智或提升。</p><a href="data/effort-matrix.json" download>下载三档公开答卷与判分</a> · <a href="#checkup/history">旧默认档历史</a></div></section>`;return header('这些结果怎么来的','先了解测试条件，再判断一次回答的意义。')+sourceDetails(data)+`<section class="panel"><div class="panel-body checkup-how"><ol><li>本机向 CommandCode 的五个声明型号发送六项测试。每项新开会话；改句子两轮、记忆五轮，共 55 次首轮请求。</li><li>首轮采用服务商默认推理，输出上限 8192，180 秒超时，无重试。五个画图请求都未完整交付，保留失败原文与原因。</li><li>画图单独补测，每模型一次，显式 low 档、输出上限 32768、180 秒超时，共 5 次。补测图不算作默认档成绩。</li><li>2026年10月26日补测：五个模型各发送一次账单原图和斑马题，共10次请求。账单使用默认推理、8192输出上限；斑马使用low档、16384输出上限，均180秒超时、无重试。斑马评SVG构图，不代表原生图片生成。</li><li>改字题逐字比对；其他内容是助手初审，尚未由站长逐项人工确认。超时和输出耗尽表示未交付，不直接判模型内容错误。</li></ol><p>这批共 ${data.totalRequests} 次请求，${data.successfulRequests} 次完整返回。型号身份按服务商声明标注。公开小题只是日常筛查，不代表整体能力或长期降智。</p><p>同一入口、设置和题目在不同日期的重复采集尚未建立。本页不把不同条件自动解释成退步。</p><a href="data/daily-measured.json" download>下载原六项答卷 JSON</a> · <a href="data/completed-suite.json" download>下载八项成绩与新增原答卷 JSON</a> · <a href="#selftest">旧版六项录入工具（历史）</a></div></section>`;}
@@ -119,12 +120,16 @@ export function createPublishedDailyController({main,rerender}){
   const harnessEval=createHarnessEval(()=>{if(location.hash==='#checkup/harness')rerender();});
   bindAnswerNavigation(main);
   main.addEventListener('click',event=>{const jump=event.target.closest('[data-repair-jump]');if(!jump)return;const target=main.querySelector('#'+jump.dataset.repairJump);if(target){target.scrollIntoView({block:'start',behavior:'instant'});target.focus({preventScroll:true});}});
-  let shorts=null,shortResults=null,shortError='',shortLoading,seasonLoading,batchLoading,data=null,bank=null,book=null,previousBook=null,season=null,matrix=null,historyData=null,historyBook=null,error='',loading=false,ratings={},filter='all',saved=true;
+  let shorts=null,shortResults=null,shortError='',shortLoading,seasonLoading,batchLoading,data=null,bank=null,book=null,previousBook=null,previousData=null,season=null,matrix=null,historyData=null,historyBook=null,error='',loading=false,ratings={},filter='all',saved=true;
   bindSeason(main,()=>season);
   bindShortChallenges(main,()=>shorts,()=>shortResults);
   const ratingKey='zhufeng-daily-six-personal-stars-v1';const audience=createAudienceController({main,rerender});const receipt=createReceiptController({main,rerender});
   const active=()=>!location.hash||location.hash.startsWith('#checkup');
   bindModelPickers(main,{getModels:()=>data?.models||[],onPick:(values,side)=>{location.hash='checkup/compare/'+values.join('/');globalThis.requestAnimationFrame?.(()=>main.querySelector('[data-model-picker="'+side+'"] > summary')?.focus({preventScroll:true}));}});
+  let currentBatch;
+  function loadNative() {
+    return currentBatch ??= fetchText('native-high.json').then(JSON.parse);
+  }
   function loadBatches() {
     return batchLoading ??= loadComparisonBatches();
   }
@@ -132,8 +137,8 @@ export function createPublishedDailyController({main,rerender}){
     if (shortLoading) return;
     shortLoading = true;
     try {
-      const [bankText,resultsText,batches] = await Promise.all([
-        fetchText('short-challenges.json'), fetchText('short-challenge-results.json'), loadBatches(),
+      const [bankText,resultsText,batches,native] = await Promise.all([
+        fetchText('short-challenges.json'), fetchText('short-challenge-results.json'), loadBatches(), loadNative(),
       ]);
       const results = JSON.parse(resultsText);
       if (globalThis.crypto?.subtle) {
@@ -147,6 +152,7 @@ export function createPublishedDailyController({main,rerender}){
         try { shortResults = publishCodexShort(shortResults,batch,shorts); }
         catch { shortError = 'Codex 短题与当前版本不一致'; }
       }
+      shortResults=mergeNativeShort(shortResults,native,shorts);
     } catch {
       shortError = '短题实测文件暂时未读取或未通过核验';
     }
@@ -173,9 +179,9 @@ export function createPublishedDailyController({main,rerender}){
       'high-suite.json','high-model-limits.json','high-expanded.json',
     ];
     try {
-      const [published,agent,batches] = await Promise.all([
+      const [published,agent,native,batches] = await Promise.all([
         Promise.all(files.map(async file=>parseCheckupJSON(await fetchText(file)))),
-        christmasChallenge.evidence(),
+        christmasChallenge.evidence(), loadNative(),
         loadBatches(),
       ]);
       const [daily,questions,scores,completed,highRuns,limits,expanded] = published;
@@ -195,8 +201,10 @@ export function createPublishedDailyController({main,rerender}){
         try { ({data,book} = publishCodexMain({data,book},batch,bank)); }
         catch { /* Keep existing results if a supplemental batch does not match. */ }
       }
+      previousData = data;
       previousBook = book;
-      book = projectAgentTasks(previousBook,agent);
+      ({data,book}=mergeNativeMain({data,book},native,bank,agent));
+      book = projectAgentTasks(book,agent);
       try { ratings = readRatings(localStorage,ratingKey,data); }
       catch { saved = false; }
     } catch (err) {
@@ -218,7 +226,7 @@ export function createPublishedDailyController({main,rerender}){
     loadShorts();
     return seasonPage(season,'',shorts&&shortResults?shortOverview(shorts,shortResults):'');
   }
-  function render(parts=[]){if(parts[0]==='codex-gpt62')return codexComparison();if(parts[0]==='harness')return harnessEval();if(parts[0]==='agent-challenge')return christmasChallenge.render(parts[1],parts[2]);if(parts[0]==='privacy')return siteNotesPage();const [page,id,other]=parts;if(page==='season')return renderSeason(id);if((!data||!book?.agentTasks)&&!error){load();if(!page)loadShorts();return '<p role="status">正在读取已发布的真实答卷…</p>';}if(error)return header('实测答卷暂时没有读出来',error,'<a href="#selftest">使用手动自测工具</a>');if(page==='play'||page==='works')return studioWorks(data,book,page==='play'?'':id,other);if(page==='repairs')return studioRepairs(data,previousBook,bank,{historicalEdit:true});if(page==='reasoning'||page==='edit')return '<p class="checkup-warning">旧版题目 · 历史答卷</p>'+publishedTask(data,bank,page,previousBook);if(page==='model'&&book.highOnly&&other&&other!=='high')return header('本轮只测HIGH','其他档位已停止，不参与本轮成绩。','<a href="#checkup/model/'+e(id)+'">查看本轮HIGH答卷 →</a>');if(page==='history')return historyPage(historyData,bank,historyBook,id,other,ratings);if(page==='efforts'&&book.highOnly)return publishedHome(data,bank,book,{ratings,filter,saved});if(page==='efforts')return effortOverview(book);if(page==='model'&&matrix&&EFFORTS.includes(other)){const shown=projectEffortMatrix(matrix,historyData,historyBook,bank,{[id]:other});return publishedModel(shown.data,bank,id,shown.book,{rating:ratings[id]||0});}if(page==='zebra')return zebraPage(book,data);if(page==='audience')return audience.render();if(page==='receipt')return receipt.render(data.models,book);if(page==='results')return studioArchive(data,book,{ratings,filter,saved});if(!page){loadShorts();return publishedHome(data,bank,book,{ratings,filter,saved,shortHighlights:shortHighlights(shorts,shortResults),agentRun:christmasChallenge.forModel('grok47')});}if(page==='model'&&book.schemaVersion.startsWith('daily-weighted-'))return publishedModel(data,bank,id,book,{rating:ratings[id]||0});if(page==='model'){const m=data.models.find(x=>x.id===id),row=book.models.find(x=>x.modelId===id);if(!m||!row)return missing();const s=suiteSummary(row);return publishedModel(data,bank,id,book).replace(condition(m),`<section class="panel"><div class="panel-body"><h2>六项测试集 · ${s.complete?s.total+' / 12 分':'待评完'}</h2><p>${s.passed} / 6 项通过 · ${s.fullPass?'整套通过':'未全部通过'} · 助手初评</p>${personalStars(m,ratings[id]||0)}<p class="evidence-meta">${saved?'星评仅保存在当前浏览器，不改变测试成绩。':'浏览器未允许保存；星评仅在当前页面有效。'}</p>${suiteScoreDetails(row)}</div></section>`+condition(m));}if(page==='compare')return comparison(data,bank,id,other,book);if(page==='how')return method(data)+(book.schemaVersion.startsWith('daily-weighted-')?weightedRubric(book):suiteRubric());if(page==='contact')return contact();return publishedTask(data,bank,page,book);}
+  function render(parts=[]){if(data?.models.some(m=>m.id==='claude-sonnet56'))parts=parts.map(p=>p==='claude-sonnet55'?'claude-sonnet56':p==='gpt62-astra'&&data.models.some(m=>m.id==='gpt63-astra')?'gpt63-astra':p);if(parts[0]==='codex-gpt62')return codexComparison();if(parts[0]==='harness')return harnessEval();if(parts[0]==='agent-challenge')return christmasChallenge.render(parts[1],parts[2]);if(parts[0]==='privacy')return siteNotesPage();const [page,id,other]=parts;if(page==='season')return renderSeason(id);if((!data||!book?.agentTasks)&&!error){load();if(!page)loadShorts();return '<p role="status">正在读取已发布的真实答卷…</p>';}if(error)return header('实测答卷暂时没有读出来',error,'<a href="#selftest">使用手动自测工具</a>');if(page==='play'||page==='works')return studioWorks(data,book,page==='play'?'':id,other);if(page==='repairs')return studioRepairs(previousData,previousBook,bank,{historicalEdit:true});if(page==='reasoning'||page==='edit')return '<p class="checkup-warning">旧版题目 · 历史答卷</p>'+publishedTask(previousData,bank,page,previousBook);if(page==='model'&&book.highOnly&&other&&other!=='high')return header('本轮只测HIGH','其他档位已停止，不参与本轮成绩。','<a href="#checkup/model/'+e(id)+'">查看本轮HIGH答卷 →</a>');if(page==='history')return historyPage(historyData,bank,historyBook,id,other,ratings);if(page==='efforts'&&book.highOnly)return publishedHome(data,bank,book,{ratings,filter,saved});if(page==='efforts')return effortOverview(book);if(page==='model'&&matrix&&EFFORTS.includes(other)){const shown=projectEffortMatrix(matrix,historyData,historyBook,bank,{[id]:other});return publishedModel(shown.data,bank,id,shown.book,{rating:ratings[id]||0});}if(page==='zebra')return zebraPage(book,data);if(page==='audience')return audience.render();if(page==='receipt')return receipt.render(data.models,book);if(page==='results')return studioArchive(data,book,{ratings,filter,saved});if(!page){loadShorts();return publishedHome(data,bank,book,{ratings,filter,saved,shortHighlights:shortHighlights(shorts,shortResults),agentRun:christmasChallenge.forModel('grok47')});}if(page==='model'&&book.schemaVersion.startsWith('daily-weighted-'))return publishedModel(data,bank,id,book,{rating:ratings[id]||0});if(page==='model'){const m=data.models.find(x=>x.id===id),row=book.models.find(x=>x.modelId===id);if(!m||!row)return missing();const s=suiteSummary(row);return publishedModel(data,bank,id,book).replace(condition(m),`<section class="panel"><div class="panel-body"><h2>六项测试集 · ${s.complete?s.total+' / 12 分':'待评完'}</h2><p>${s.passed} / 6 项通过 · ${s.fullPass?'整套通过':'未全部通过'} · 助手初评</p>${personalStars(m,ratings[id]||0)}<p class="evidence-meta">${saved?'星评仅保存在当前浏览器，不改变测试成绩。':'浏览器未允许保存；星评仅在当前页面有效。'}</p>${suiteScoreDetails(row)}</div></section>`+condition(m));}if(page==='compare')return comparison(data,bank,id,other,book);if(page==='how')return method(data)+(book.schemaVersion.startsWith('daily-weighted-')?weightedRubric(book):suiteRubric());if(page==='contact')return contact();return publishedTask(data,bank,page,book);}
   main.addEventListener('click',ev=>{const button=ev.target.closest('[data-suite-star]');if(!button||!active()||!data)return;const id=button.dataset.suiteStar,n=Number(button.dataset.rating);if(!data.models.some(m=>m.id===id)||!Number.isInteger(n)||n<1||n>5)return;if(ratings[id]===n)delete ratings[id];else ratings[id]=n;try{saved=saveRatings(localStorage,ratingKey,data,ratings);}catch{saved=false;}rerender();const star=main.querySelector(`[data-suite-star="${id}"][data-rating="${n}"]`),disclosure=star?.closest('.reader-rating');if(disclosure)disclosure.open=true;star?.focus({preventScroll:true});});
   main.addEventListener('change',ev=>{if(active()&&ev.target.hasAttribute('data-suite-filter')){filter=ev.target.value;rerender();main.querySelector('[data-suite-filter]')?.focus({preventScroll:true});}});
   main.addEventListener('change',ev=>{if(!active()||!data||!ev.target.hasAttribute('data-pub-compare'))return;const selects=[...main.querySelectorAll('[data-pub-compare]')];const values=selects.map(s=>s.value);if(values[0]===values[1])values[1-Number(ev.target.dataset.pubCompare)]=data.models.find(m=>m.id!==ev.target.value).id;location.hash='checkup/compare/'+values.join('/');});

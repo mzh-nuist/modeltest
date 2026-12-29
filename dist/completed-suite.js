@@ -1,10 +1,17 @@
 import {answerEffort,effortBadge} from './thinking-effort.js?v=20261125-effort1';
-import {modelBadge} from './model-identity.js?v=20261118-models4';
+import {modelBadge} from './model-identity.js?v=20261230-high1';
 import {previewableCheckupSVG} from './checkup-data.js?v=20261101-short1';
 import {checkupSVG} from './checkup-view.js?v=20261101-short1';
-import {weightedGrade,weightedSummary,formatPoints,taskName} from './weighted-score.js?v=20261123-suite2';
+import {weightedGrade,weightedSummary,formatPoints,taskName} from './weighted-score.js?v=20261230-high1';
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export function extractDrawing(output){const text=String(output||''),matches=text.match(/<svg\b[\s\S]*?<\/svg>/gi);const svg=matches?.length===1?matches[0]:text;return {svg,fenced:svg.trim()!==text.trim()};}
+// A declaration belongs to an XML document. Strip it for the format check
+// only. Preview still uses just the SVG element and the existing allowlist.
+const xmlDeclaration = /^<\?xml\s+version\s*=\s*(['"])1\.[01]\1(?:\s+encoding\s*=\s*(['"])[A-Za-z][A-Za-z0-9._-]*\2)?(?:\s+standalone\s*=\s*(['"])(?:yes|no)\3)?\s*\?>\s*/;
+export function extractDrawing(output){
+  const text=String(output||''),matches=text.match(/<svg\b[\s\S]*?<\/svg>/gi);
+  if(matches?.length!==1)return {svg:text,fenced:false};
+  return {svg:matches[0],fenced:matches[0]!==text.trim().replace(xmlDeclaration,'')};
+}
 export function validateCompletedSuite(suite,data,old,bank){
   const fail=()=>{throw Error('八项成绩与来源记录不匹配');},ids=['purpose','reasoning','edit','memory','honesty','visual','receipt','zebra'],weights=[10,10,10,10,15,10,20,15];
   if(suite?.schemaVersion!=='daily-weighted-v3'||suite.suiteId!=='zhufeng-daily-eight-v3'||suite.scoreVersion!=='weighted-100-v3'||suite.maxScore!==100||suite.passingScore!==80||suite.excellentScore!==90||suite.tasks?.length!==8||suite.models?.length!==data.models.length||suite.origin!=='assistant-reviewed-api-completions'||!Number.isFinite(Date.parse(suite.updatedAt)))fail();

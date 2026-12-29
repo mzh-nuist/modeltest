@@ -1,0 +1,31 @@
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at top, #1b3a4a 0%, #0d1a22 60%, #080f14 100%); color: #fff; font: 17px/1.5 system-ui, sans-serif; }
+main { max-width: 54rem; margin: auto; padding: 1rem; }
+h1 { margin: 0 0 .75rem; font-size: 1.45rem; font-weight: 600; letter-spacing: .04em; color: #f6efe0; text-shadow: 0 0 18px rgba(255, 214, 130, .35); }
+h1 small { display: block; margin-top: .1rem; font-size: .8rem; font-weight: 400; letter-spacing: .1em; opacity: .6; }
+
+#stage { position: relative; height: clamp(16rem, 100vh - 17rem, 36rem); height: clamp(16rem, 100svh - 17rem, 36rem); overflow: hidden; border-radius: 1rem; border: 1px solid rgba(255, 255, 255, .1); background: #0b1626; box-shadow: 0 20px 60px rgba(0, 0, 0, .45); cursor: pointer; }
+#stage canvas { display: block; width: 100%; height: 100%; }
+#ruler { display: block; width: 100%; height: 46px; margin: .5rem 0 0; }
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .9rem; }
+button { min-width: 5.5rem; padding: .5rem 1.1rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .18); background: linear-gradient(#2a4a5c, #1a3340); color: #fff; font: inherit; cursor: pointer; }
+button:hover { filter: brightness(1.15); }
+button:active { transform: translateY(1px); }
+#play { border-color: rgba(255, 230, 160, .6); background: linear-gradient(#f0c35a, #c98a1e); color: #2a1d05; font-weight: 600; }
+#play::before { content: "▶ "; }
+#play.is-playing::before { content: "❚❚ "; }
+
+#time { margin-left: auto; font-size: .95rem; font-variant-numeric: tabular-nums; opacity: .8; }
+#section { padding: .1rem .7rem; border-radius: 999px; font-size: .85rem; letter-spacing: .1em; color: #ffd989; border: 1px solid rgba(255, 217, 137, .45); }
+label[for=seek] { flex: 1 1 100%; display: flex; align-items: center; gap: .7rem; }
+#seek { flex: 1; height: 28px; margin: 0; accent-color: #ffd989; cursor: pointer; }
+.hint { margin: .5rem 0 0; font-size: .85rem; opacity: .55; }
+
+@media (max-width: 480px) {
+  main { padding: .75rem; }
+  h1 { font-size: 1.2rem; margin-bottom: .5rem; }
+  #stage { height: clamp(14rem, 100vh - 17.5rem, 30rem); height: clamp(14rem, 100svh - 17.5rem, 30rem); }
+  button { min-width: 5rem; }
+}
+:focus-visible { outline: 3px solid #ffd989; outline-offset: 3px; }

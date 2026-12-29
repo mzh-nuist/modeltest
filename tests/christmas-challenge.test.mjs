@@ -12,8 +12,10 @@ test('Christmas artwork is scored independently and reuses the exact task soundt
   assert.equal(publicScore.frontend.score,99);
   assert.equal(publicScore.backend.score,100);
   assert.deepEqual(read('../dist/art/christmas/music.wav'),read('../datasets/christmas_cache_v1/frontend/music.wav'));
-  const incomplete = data.runs.find(run => run.modelId === 'deepseek-v41-flash');
-  assert.equal(incomplete.frontend.score,undefined);
+  const deepseek = data.runs.find(run => run.modelId === 'deepseek-v41-flash');
+  assert.equal(deepseek.frontend.score,97);
+  assert.equal(deepseek.frontend.work,'deepseek');
+  assert.match(deepseek.frontend.comment,/未取得最终完成标记/);
 });
 
 test('Christmas previews isolate authored JavaScript and use valid artwork routes',() => {
@@ -42,7 +44,7 @@ test('the Grok challenge submission identifies the actual Cursor harness',() => 
   assert.match(renderChristmasChallenge(data,'grok'),/思考强度 High[\s\S]*Cursor Agent CLI/);
   assert.match(renderChristmasChallenge(data,'grok'),/圣诞树配乐 97 \/ 100/);
   assert.match(renderChristmasChallenge(data,'cache','grok47'),/Grok 4\.7 的并发缓存[\s\S]*100 \/ 100/);
-  assert.match(renderChristmasChallenge(data,'cache','claude-sonnet55'),/未完成/);
+  assert.match(renderChristmasChallenge(data,'cache','claude-sonnet55'),/Claude Sonnet 5.6/);
   assert.match(renderChristmasChallenge(data,'cache','unknown-model'),/未找到这份挑战答卷/);
   const duplicate=structuredClone(data);
   duplicate.runs[0].modelId=grok.modelId;
@@ -96,9 +98,8 @@ test('GOAT results retain verified model identities and original specialized sco
   const row=id=>data.runs.find(item=>item.modelId===id);
   assert.equal(row('glm53-flash').harness,'ZCode · GOAT');
   assert.deepEqual([row('glm53-flash').frontend.score,row('glm53-flash').backend.score],[93,100]);
-  assert.deepEqual([row('claude-sonnet55').frontend.score,row('claude-sonnet55').backend.score],[97,100]);
-  assert.equal(row('deepseek-v41-flash').frontend.score,undefined);
-  assert.match(row('deepseek-v41-flash').frontend.note,/65,536 token/);
+  assert.deepEqual([row('claude-sonnet56').frontend.score,row('claude-sonnet56').backend.score],[99,100]);
+  assert.equal(row('deepseek-v41-flash').frontend.score,97);
   assert.match(row('deepseek-v41-flash').backend.note,/通过独立脚本复核/);
   assert.equal(row('deepseek-v41-flash').backend.score,100);
   assert.equal(row('deepseek-v41-flash-fast').frontend.score,94);

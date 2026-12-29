@@ -78,14 +78,22 @@ test('controller renders working model disclosures without the former native com
   try{
     globalThis.location={hash:'#checkup/compare'};
     globalThis.localStorage={getItem:()=>null};
-    globalThis.fetch=async url=>({ok:true,text:async()=>JSON.stringify(read(url.replace('data/','')))});
+    globalThis.fetch=async url=>{
+      const body=fs.readFileSync(new URL('../dist/'+url,import.meta.url),'utf8');
+      return {ok:true,text:async()=>body,json:async()=>JSON.parse(body)};
+    };
     let ready;const loaded=new Promise(resolve=>ready=resolve);
     const main={addEventListener(){},querySelectorAll:()=>[]};
     const controller=createPublishedDailyController({main,rerender:()=>ready()});
     controller.render(['compare']);await loaded;
     const html=controller.render(['compare']);
     assert.equal((html.match(/class="model-picker"/g)||[]).length,2);
-    assert.equal((html.match(/data-pub-model-choice=/g)||[]).length,20);
+    const choices = [...html.matchAll(/data-pub-model-choice="[01]" data-model-id="([^"]+)"/g)].map(match => match[1]);
+    for (const id of ['gpt62-sol','deepseek-v41-flash','glm54','qwen4-max','claude-sonnet56']) {
+      assert.equal(choices.filter(choice => choice === id).length,2,id);
+    }
+    for (const id of new Set(choices)) assert.equal(choices.filter(choice => choice === id).length,2,id);
+    assert.ok(!choices.includes('claude-sonnet55'));
     assert.doesNotMatch(html,/<select data-pub-compare/);
   }finally{globalThis.fetch=prevFetch;globalThis.location=prevLocation;globalThis.localStorage=prevStorage;}
 });
