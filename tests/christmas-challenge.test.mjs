@@ -100,6 +100,9 @@ test('GOAT results retain verified model identities and original specialized sco
   assert.deepEqual([row('glm53-flash').frontend.score,row('glm53-flash').backend.score],[93,100]);
   assert.deepEqual([row('claude-sonnet56').frontend.score,row('claude-sonnet56').backend.score],[99,100]);
   assert.deepEqual([row('qwen4-max').frontend.score,row('qwen4-max').backend.score],[93,100]);
+  const minimax=row('minimax-m31-flash');
+  assert.deepEqual([minimax.frontend.score,minimax.backend.score],[93,100]);
+  assert.match(minimax.harness,/转发请求设为 High/);
   assert.equal(row('deepseek-v41-flash').frontend.score,97);
   assert.match(row('deepseek-v41-flash').backend.note,/通过独立脚本复核/);
   assert.equal(row('deepseek-v41-flash').backend.score,100);

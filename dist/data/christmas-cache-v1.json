@@ -789,6 +789,55 @@
           }
         ]
       }
+    },
+    {
+      "modelId": "minimax-m31-flash",
+      "name": "MiniMax M3.1 Flash",
+      "harness": "MiniMax Code · GOAT（转发请求设为 High）",
+      "effort": "high",
+      "frontend": {
+        "score": 93,
+        "music": 43,
+        "visual": 35,
+        "utility": 15,
+        "work": "minimax31",
+        "comment": "重拍时星顶和树冠明显亮起，铃声逐处点亮挂饰，快段转紫，收尾放亮并显示祝福。树形较规则，桌面留白偏多，手机控件可用。"
+      },
+      "backend": {
+        "score": 100,
+        "groups": [
+          {
+            "title": "基础 LRU、原引用与空值",
+            "points": 20,
+            "score": 20
+          },
+          {
+            "title": "TTL 边界和后台刷新",
+            "points": 20,
+            "score": 20
+          },
+          {
+            "title": "同键合并与跨键并发",
+            "points": 20,
+            "score": 20
+          },
+          {
+            "title": "覆盖与失效切代",
+            "points": 15,
+            "score": 15
+          },
+          {
+            "title": "过期优先驱逐、驱逐中刷新隔离",
+            "points": 10,
+            "score": 10
+          },
+          {
+            "title": "失败恢复、原异常和状态接口",
+            "points": 15,
+            "score": 15
+          }
+        ]
+      }
     }
   ]
 }

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src data:">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>圣诞树的十九秒</title>
+<link rel="stylesheet" href="style.css">
+<main>
+  <header class="head">
+    <h1>圣诞树的十九秒</h1>
+    <p class="sub">鼓点长树，铃声点灯，段落换景</p>
+  </header>
+
+  <div id="stage" aria-label="圣诞树动画">
+    <canvas id="canvas" role="img" aria-label="一棵随音乐摆动、闪烁的圣诞树"></canvas>
+    <p id="greet" class="greet" aria-hidden="true"><b>圣诞快乐</b><span>Merry Christmas</span></p>
+  </div>
+
+  <div class="controls">
+    <button id="play" type="button" aria-pressed="false">播放</button>
+    <label class="seekwrap" for="seek">
+      <span class="lbl">进度</span>
+      <input id="seek" type="range" min="0" max="19" step="0.01" value="0" aria-label="音乐进度（秒）">
+    </label>
+    <output id="clock" for="seek" class="clock">0.0 / 19.0s</output>
+    <span id="section" class="section">开场</span>
+  </div>
+
+  <div id="beats" class="beats" aria-hidden="true"></div>
+  <p class="hint">空格键播放 / 暂停，聚焦进度条后用 ← → 微调</p>
+
+  <audio id="music" preload="auto" src="../music.wav"></audio>
+</main>
+<script src="tree.js"></script>
+</html>

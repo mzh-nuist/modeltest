@@ -105,10 +105,10 @@ test('controller supports all column routes and old play links show identified w
     assert.match(kimi,/计入本榜 10 \/ 10/);
     assert.match(mainBoard,/href="#checkup\/agent-challenge\/kimi-pro"[^>]*aria-label="圣诞树配乐 9\.2 \/ 10分"/);
     assert.match(controller.render(['edit']),/旧版题目 · 历史答卷/);
-    const missing=controller.render(['model','minimax-m31-flash']);
-    assert.equal((missing.match(/思考强度 未实测/g)||[]).length,2);
-    assert.match(missing,/暂无|没有此型号的公开 Agent 答卷/);
-    assert.match(missing,/已测得分[\s\S]*?<span>\/ 80<\/span>[\s\S]*?已评 6 \/ 8 题 · 总分待定/);
+    const minimax=controller.render(['model','minimax-m31-flash']);
+    assert.match(minimax,/计入本榜 9\.3 \/ 10/);
+    assert.match(minimax,/计入本榜 10 \/ 10/);
+    assert.doesNotMatch(minimax,/总分待定/);
     assert.match(controller.render(['visual']),/5 \/ 10 分 · 部分达成/);
     const method=controller.render(['how']);
     assert.match(method,/第 2、3 题已换成圣诞树配乐与并发缓存/);
