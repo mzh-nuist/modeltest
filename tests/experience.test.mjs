@@ -6,6 +6,18 @@ import {modelPicker,chooseComparison,bindModelPickers} from '../dist/model-picke
 import {projectHighSuite} from '../dist/high-suite.js';
 import {publishedHome,createPublishedDailyController} from '../dist/published-daily.js';
 import {weightedSummary} from '../dist/weighted-score.js';
+import {searchEntries} from '../dist/site-search.js';
+
+test('site search matches model aliases and punctuation without leaking inactive entries',()=>{
+  const current=[
+    {id:'qwen4-max',name:'Qwen 4 Max',family:'Qwen'},
+    {id:'gpt63-astra',name:'GPT-6.3 Astra',family:'GPT'},
+  ];
+  assert.equal(searchEntries(current,'通义')[0].route,'model/qwen4-max');
+  assert.equal(searchEntries(current,'GPT 6.3 astra')[0].route,'model/gpt63-astra');
+  assert.equal(searchEntries(current,'辣椒炒肉')[0].route,'receipt');
+  assert.deepEqual(searchEntries(current,'6.2 Astra'),[]);
+});
 const read=n=>JSON.parse(fs.readFileSync(new URL('../dist/data/'+n,import.meta.url),'utf8'));
 const models=read('daily-measured.json').models;
 

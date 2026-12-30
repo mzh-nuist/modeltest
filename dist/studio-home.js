@@ -76,6 +76,27 @@ function pendingModels(data,book){
       <span class="pending-open">${book.agentTasks?'看答卷':model.report.runs.some(run=>run.status!=='not_run')?'待复核':'待测'} ${arrowRight}</span></a>`;
   }).join('')}</div></section>`;
 }
+function scoreBar(book,row,total){
+  const parts=scoreParts(book,row);
+  const regular=parts?.regular??total;
+  const receipt=parts?.receipt??0;
+  return '<span class="result-bar" aria-hidden="true"><span style="--points:'+regular+'%"></span>'
+    +(receipt?'<span class="result-bar-receipt" style="--points:'+receipt+'%"></span>':'')+'</span>';
+}
+function resultLegend(onBoard=false){
+  return '<div class="result-legend'+(onBoard?' result-legend-board':'')+'"><span>常规七题</span><span>账单整活</span></div>';
+}
+function leaderPanel(leaders,book){
+  if(!leaders.length)return '';
+  const rows=leaders.slice(0,3).map(({model,row,score},index)=>
+    '<li><a href="'+url('model/'+model.id)+'"><span class="leader-rank" aria-hidden="true">'+(index+1)+
+    '</span>'+modelBadge(model.id)+'<span class="leader-identity">'+e(model.name)+
+    scoreBar(book,row,score.finalScore)+'</span><strong>'+formatPoints(score.finalScore)+'</strong></a></li>'
+  ).join('');
+  return '<section class="hero-leaders" aria-labelledby="hero-leaders-title">'+
+    '<header><h2 id="hero-leaders-title">榜单前三</h2><span>八题合计 100 分</span></header>'+
+    '<ol>'+rows+'</ol>'+(book.agentTasks?resultLegend():'')+'</section>';
+}
 export function studioScores(data,book,{filter='all'}={}){
   const rows=rankedModels(data,book).filter(({score})=>filter!=='passed'||score.qualified);
   // Keep the receipt next to the regular subtotal. Link each score to its
@@ -95,7 +116,7 @@ export function studioScores(data,book,{filter='all'}={}){
     }).join('');
     return `<tr><td class="rank-col">${String(i+1).padStart(2,'0')}</td>
       <th scope="row">${modelLink(model,modelEffort(row))}</th>
-      <td class="total-col"><strong>${formatPoints(score.finalScore)}</strong></td>
+      <td class="total-col"><strong>${formatPoints(score.finalScore)}</strong>${scoreBar(book,row,score.finalScore)}</td>
       ${parts?`<td class="regular-col">${formatPoints(parts.regular)}</td>`:''}${cells}
       <td class="stars-col">${siteStars(book,row)}</td>
       <td class="row-link"><a href="${url('model/'+model.id)}" aria-label="查看${e(model.name)}答卷">${arrowUpRight}</a></td></tr>`;
@@ -110,12 +131,12 @@ export function studioQuestions(book){
 }
 function measurementOverview(data,book){
   const graded=book.models.filter(r=>weightedSummary(book,r).complete).length;
-  if(book.agentTasks)return `${graded} 款已完成八题 · ${data.models.length-graded} 款待补齐或复核`;
+  if(book.agentTasks)return `${graded} 款已完成八题${graded<data.models.length?` · ${data.models.length-graded} 款待补齐或复核`:''}`;
   const measured=book.highSource?book.models.filter(row=>row.items.some(item=>item.measurement?.attempts?.length||(item.measurement?.collectionLabel&&item.measurement.status!=='not_run'))).length:graded;
   return measured===graded?`${measured} 款已测${data.models.length>measured?' · '+(data.models.length-measured)+' 款待测':''}`:`${measured} 款已实测 · ${graded} 款已评分 · ${measured-graded} 款待复核 · ${data.models.length-measured} 款待测`;
 }
 export function studioArchive(data,book,preferences={}){
-  return `<div class="studio-home column-page">${pageHead('01 / 模型测评',book.agentTasks?'八题实测榜':'八道日常题，看看谁更靠谱。',`${measurementOverview(data,book)} · 满分 100`)}<div class="column-actions">${link('compare','模型对比')}${link('how','题目与评分')}${christmasLink()}${book.agentTasks?'':link('harness','三道工程实测')+codexLink()}</div><section class="column-section">${sectionHead('01','八项成绩')}<div class="score-scroll" tabindex="0" role="region" aria-label="八项成绩，可横向滚动">${studioScores(data,book,preferences)}</div><p class="column-note">${book.agentTasks?'常规七题 80 分，账单整活 20 分。八题评完后排名。':'日常榜总分只计下列八题。'}80 分合格，90 分优秀。</p><details class="column-disclosure"><summary>评分说明</summary><p>思考强度按请求时的设置标注。不同平台的同名档位各自定义。</p><p>账单整活按出题者约定的“1 份”计分。票据层级尚未核实，这题单列 20 分。</p>${link('how','查看完整评分标准')}</details></section><div class="column-model-grid">${modelCards(data,book)}</div>${pendingModels(data,book)}<section class="column-section">${sectionHead('02','这次测了什么？','season/dynamic-pelican','动态鹈鹕题面')}<div id="question-list">${studioQuestions(book)}</div></section></div>`;
+  return `<div class="studio-home column-page">${pageHead('01 / 模型测评',book.agentTasks?'八题实测榜':'八道日常题，看看谁更靠谱。',`${measurementOverview(data,book)} · 满分 100`)}<div class="column-actions">${link('compare','模型对比')}${link('how','题目与评分')}${christmasLink()}${book.agentTasks?'':link('harness','三道工程实测')+codexLink()}</div><section class="column-section">${sectionHead('01','八项成绩')}${book.agentTasks?resultLegend(true):''}<div class="score-scroll" tabindex="0" role="region" aria-label="八项成绩，可横向滚动">${studioScores(data,book,preferences)}</div><p class="column-note">${book.agentTasks?'常规七题 80 分，账单整活 20 分。八题评完后排名。':'日常榜总分只计下列八题。'}80 分合格，90 分优秀。</p><details class="column-disclosure"><summary>评分说明</summary><p>思考强度按请求时的设置标注。不同平台的同名档位各自定义。</p><p>账单整活按出题者约定的“1 份”计分。票据层级尚未核实，这题单列 20 分。</p>${link('how','查看完整评分标准')}</details></section><div class="column-model-grid">${modelCards(data,book)}</div>${pendingModels(data,book)}<section class="column-section">${sectionHead('02','这次测了什么？','season/dynamic-pelican','动态鹈鹕题面')}<div id="question-list">${studioQuestions(book)}</div></section></div>`;
 }
 export function studioHome(data,book,{shortHighlights=[],agentRun}={}){
   const catalog=drawingCatalog(data,book);
@@ -124,16 +145,15 @@ export function studioHome(data,book,{shortHighlights=[],agentRun}={}){
   const work=agentRun?.frontend.work;
   const score=(value)=>Number.isFinite(value)?'<strong>'+value+'<small> / 100</small></strong>':'';
   return `<div class="studio-home column-page column-home">
-    <header class="home-intro"><h1>AI 到底有多靠谱？</h1>
-      <p>同一道题给不同模型。看谁答得明白，谁把活儿整漂亮。</p>
-      <div class="home-intro-links"><a class="home-primary" href="${url('results')}">看模型成绩 ${arrowRight}</a>${link('how','测试方法')}</div>
-    </header>
+    <div class="home-hero">
+      <header class="home-intro"><h1>AI 到底有多靠谱？</h1>
+        <p>同一道题给不同模型。看谁答得明白，谁把活儿整漂亮。</p>
+        <div class="home-intro-links"><a class="home-primary" href="${url('results')}">${leaders.length?`看 ${leaders.length} 款模型的成绩`:'看模型成绩'} ${arrowRight}</a>${link('compare','对比模型')}</div>
+      </header>
+      ${leaderPanel(leaders,book)}
+    </div>
     <div class="home-suites">
-      <section class="home-suite"><header><h2>${book.agentTasks?'八题实测榜':'日常八题榜'}</h2><p>八题合计 100 分 · ${leaders.length} 款已评分</p></header>
-        <ul class="home-result-list">${leaders.slice(0,3).map(({model,row,score:s})=>`<li><a href="${url('model/'+model.id)}"><span>${modelBadge(model.id)}<span>${e(model.name)}${modelEffort(row)}</span></span>${score(s.finalScore)}</a></li>`).join('')}</ul>
-        <div class="home-suite-links">${link('results','完整榜单')}${link('compare','对比模型')}</div>
-      </section>
-      <section class="home-suite"><header><h2>短题实测</h2><p>推老板、修齿轮 · 每题单独计分</p></header>
+      <section class="home-suite home-suite-short"><header><h2>短题实测</h2><p>推老板、修齿轮 · 每题单独计分</p></header>
         <ul class="home-result-list">${shortHighlights.map(({id,title,best,tied})=>`<li><a href="${url('season/'+id)}"><span>${e(title)}${Number.isFinite(best)?`<small>本题最高${tied>1?' · '+tied+' 款并列':''}</small>`:''}</span>${score(best)}${arrowRight}</a></li>`).join('')}</ul>
         <div class="home-suite-links">${link('season','短题与开发题')}</div>
       </section>

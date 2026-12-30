@@ -6,7 +6,7 @@ import {validatePlayfulSeason,seasonPage,bindSeason} from './playful-season.js?v
 import {studioModelPage,studioComparePage,bindAnswerNavigation} from './studio-pages.js?v=20261230-high1';
 import {siteNotesPage} from './site-notes.js?v=20261127-links1';
 import {modelBadge} from './model-identity.js?v=20261230-high1';
-import {studioHome,studioArchive,studioWorks,studioRepairs} from './studio-home.js?v=20261230-high1';
+import {studioHome,studioArchive,studioWorks,studioRepairs} from './studio-home.js?v=20261230-ui1';
 import {createCodexComparison,loadComparisonBatches} from './codex-comparison.js?v=20261230-high1';
 import {publishCodexMain,publishCodexShort} from './codex-publication.js?v=20261125-effort1';
 import {createChristmasChallenge,projectAgentTasks} from './christmas-challenge.js?v=20261230-high1';
@@ -120,7 +120,7 @@ export function createPublishedDailyController({main,rerender}){
   const harnessEval=createHarnessEval(()=>{if(location.hash==='#checkup/harness')rerender();});
   bindAnswerNavigation(main);
   main.addEventListener('click',event=>{const jump=event.target.closest('[data-repair-jump]');if(!jump)return;const target=main.querySelector('#'+jump.dataset.repairJump);if(target){target.scrollIntoView({block:'start',behavior:'instant'});target.focus({preventScroll:true});}});
-  let shorts=null,shortResults=null,shortError='',shortLoading,seasonLoading,batchLoading,data=null,bank=null,book=null,previousBook=null,previousData=null,season=null,matrix=null,historyData=null,historyBook=null,error='',loading=false,ratings={},filter='all',saved=true;
+  let shorts=null,shortResults=null,shortError='',shortLoading,seasonLoading,batchLoading,data=null,bank=null,book=null,previousBook=null,previousData=null,season=null,matrix=null,historyData=null,historyBook=null,error='',loading,ratings={},filter='all',saved=true;
   bindSeason(main,()=>season);
   bindShortChallenges(main,()=>shorts,()=>shortResults);
   const ratingKey='zhufeng-daily-six-personal-stars-v1';const audience=createAudienceController({main,rerender});const receipt=createReceiptController({main,rerender});
@@ -171,9 +171,10 @@ export function createPublishedDailyController({main,rerender}){
     if (!response.ok) throw Error('实测文件没有读到');
     return response.text();
   }
-  async function load() {
-    if (loading) return;
-    loading = true;
+  function load() {
+    return loading ??= loadPublished();
+  }
+  async function loadPublished() {
     const files = [
       'daily-measured.json','checkup.json','daily-scores.json','completed-suite.json',
       'high-suite.json','high-model-limits.json','high-expanded.json',
@@ -230,5 +231,10 @@ export function createPublishedDailyController({main,rerender}){
   main.addEventListener('click',ev=>{const button=ev.target.closest('[data-suite-star]');if(!button||!active()||!data)return;const id=button.dataset.suiteStar,n=Number(button.dataset.rating);if(!data.models.some(m=>m.id===id)||!Number.isInteger(n)||n<1||n>5)return;if(ratings[id]===n)delete ratings[id];else ratings[id]=n;try{saved=saveRatings(localStorage,ratingKey,data,ratings);}catch{saved=false;}rerender();const star=main.querySelector(`[data-suite-star="${id}"][data-rating="${n}"]`),disclosure=star?.closest('.reader-rating');if(disclosure)disclosure.open=true;star?.focus({preventScroll:true});});
   main.addEventListener('change',ev=>{if(active()&&ev.target.hasAttribute('data-suite-filter')){filter=ev.target.value;rerender();main.querySelector('[data-suite-filter]')?.focus({preventScroll:true});}});
   main.addEventListener('change',ev=>{if(!active()||!data||!ev.target.hasAttribute('data-pub-compare'))return;const selects=[...main.querySelectorAll('[data-pub-compare]')];const values=selects.map(s=>s.value);if(values[0]===values[1])values[1-Number(ev.target.dataset.pubCompare)]=data.models.find(m=>m.id!==ev.target.value).id;location.hash='checkup/compare/'+values.join('/');});
-  return {render};
+  async function searchModels() {
+    await load();
+    if (error) throw Error(error);
+    return data.models.map(({id,name,family})=>({id,name,family}));
+  }
+  return {render,searchModels};
 }

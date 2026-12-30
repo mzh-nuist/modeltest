@@ -16,8 +16,8 @@ const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 test('three columns expose real identities and results without guessing, voting or score mutation',()=>{
   const {data,book}=load(),before=JSON.stringify({data,book});
   const home=studioHome(data,book),works=studioWorks(data,book),repairs=studioRepairs(data,book,bank),scores=studioArchive(data,book);
-  for(const label of ['日常八题榜','短题实测','Agent 挑战'])assert.ok(home.includes(label));
-  assert.match(home,/日常八题榜/);
+  for(const label of ['榜单前三','短题实测','Agent 挑战'])assert.ok(home.includes(label));
+  assert.match(home,/<section class="hero-leaders" aria-labelledby="hero-leaders-title">/);
   assert.match(works,/href="#checkup\/agent-challenge"[^>]*>圣诞树/);
   assert.doesNotMatch(works,/全部作品/);
   assert.equal((home.match(/class="work-card home-work-card"/g)||[]).length,2);
@@ -75,7 +75,8 @@ test('controller supports all column routes and old play links show identified w
     }});
     controller.render();await ready;
     const homepage=controller.render();
-    for(const title of ['八题实测榜','短题实测','Agent 挑战'])assert.ok(homepage.includes('<h2>'+title+'</h2>'));
+    assert.match(homepage,/<h2 id="hero-leaders-title">榜单前三<\/h2>/);
+    for(const title of ['短题实测','Agent 挑战'])assert.ok(homepage.includes('<h2>'+title+'</h2>'));
     assert.match(homepage,/href="#checkup\/season\/boss-sokoban"/);
     assert.match(homepage,/href="#checkup\/season\/gear-scam"/);
     assert.match(homepage,/href="#checkup\/agent-challenge\/grok"/);
