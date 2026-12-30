@@ -1,13 +1,13 @@
 import {answerEffort,effortBadge} from './thinking-effort.js?v=20261125-effort1';
 import {historicalReading} from './playful-season.js?v=20261123-suite2';
-import {modelBadge} from './model-identity.js?v=20261230-high1';
+import {modelBadge} from './model-identity.js?v=20261231-agy1';
 import {modelPicker} from './model-picker.js?v=20261230-ui2';
 import {scoreBar,scorePartsLabel,weightedSummary,points,formatPoints,siteStars,RECEIPT_REVIEW_RULE} from './weighted-score.js?v=20261230-checkout1';
 import {extractDrawing} from './completed-suite.js?v=20261230-checkout1';
 import {checkupSVG} from './checkup-view.js?v=20261101-short1';
 import {previewableCheckupSVG} from './checkup-data.js?v=20261101-short1';
 import {arrowRight,arrowUpRight} from './ui-icons.js?v=20261101-short1';
-import {checkoutAnswer} from './checkout.js?v=20261230-checkout1';
+import {checkoutAnswer} from './checkout.js?v=20261231-agy1';
 
 const e=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names=['理解需求','推理纠错','定点改字','多轮记忆','不乱编','画图连接','账单整活','斑马绘画'];

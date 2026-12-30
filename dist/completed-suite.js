@@ -1,5 +1,5 @@
 import {answerEffort,effortBadge} from './thinking-effort.js?v=20261125-effort1';
-import {modelBadge} from './model-identity.js?v=20261230-high1';
+import {modelBadge} from './model-identity.js?v=20261231-agy1';
 import {previewableCheckupSVG} from './checkup-data.js?v=20261101-short1';
 import {checkupSVG} from './checkup-view.js?v=20261101-short1';
 import {weightedGrade,weightedSummary,formatPoints,taskName} from './weighted-score.js?v=20261230-checkout1';

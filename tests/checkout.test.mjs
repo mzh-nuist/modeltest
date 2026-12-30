@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {checkoutReference,gradeCheckout,projectCheckout} from '../dist/checkout.js';
+import {addAntigravity} from '../dist/antigravity-high.js';
 import {weightedSummary} from '../dist/weighted-score.js';
 
 const document=JSON.parse(readFileSync(new URL('../dist/data/checkout-v1.json',import.meta.url),'utf8'));
@@ -34,4 +35,19 @@ test('projected eight-task records exclude the receipt and leave three pending t
   const pending=suite.models.filter(row=>weightedSummary(suite,row).finalScore===null);
   assert.deepEqual(pending.map(x=>x.modelId).sort(),['gemini38-flash','gpt61-terra','minimax-m31-flash']);
   for(const row of pending)assert.equal(weightedSummary(suite,row).evaluated,85);
+});
+
+test('Antigravity adds separate model identities and preserves the checkout grader',()=>{
+  const antigravity=JSON.parse(readFileSync(new URL('../dist/data/antigravity-high.json',import.meta.url),'utf8'));
+  const {data,book,checkout}=addAntigravity({models:[{id:'gemini38-flash'}]},{models:[]},document,antigravity);
+  assert.deepEqual(data.models.map(model=>model.id),['gemini38-flash','gemini-neon','claude-opus55']);
+  assert.equal(data.models[1].collectionLabel,'Antigravity CLI');
+  assert.equal(book.models[0].items.find(item=>item.taskId==='memory').measurement.outputs.length,5);
+  for(const id of ['gemini-neon','claude-opus55']){
+    const row=checkout.records.find(record=>record.modelId===id);
+    assert.match(row.selectorEvidence,/-high$/);
+    assert.equal(row.reportedModel,undefined);
+    assert.equal(gradeCheckout(row.output).points,15);
+  }
+  assert.equal(checkout.records.find(row=>row.modelId==='gemini38-flash').status,'pending');
 });

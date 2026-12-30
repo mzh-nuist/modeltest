@@ -4,7 +4,9 @@ ModelTest 把日常理解、文字任务和可见作品放在一起，帮助读�
 
 ## 当前八题
 
-前七题沿用各模型已公开的 High 答卷，得分按原题满分比例折算。第八题用各模型原有 harness 实测。在本轮已确认的 13 份完整答卷中，11 份满分。GPT-6 Luna 得 10 分，GLM-5.3 Flash 得 7 分。GPT-6.1 Terra、Gemini 3.8 Flash 和 MiniMax M3.1 Flash 保留待测。
+首批模型的前七题沿用已公开的 High 答卷，按原满分比例折算。第八题用各自的测试入口实测。首批 13 份完整外卖答卷中，11 份满分，GPT-6 Luna 得 10 分，GLM-5.3 Flash 得 7 分。GPT-6.1 Terra、Gemini 3.8 Flash 和 MiniMax M3.1 Flash 保留待测。
+
+Gemini Neon 与 Claude Opus 5.5 使用 Antigravity CLI 的 High 目录项，沿用八题题面与评分。CLI 回报答卷是否完成，型号按实际请求的目录项记录。两款的新答卷均在[对比页](https://modeltest.cc/#checkup/compare/gemini-neon/claude-opus55)并排展示。
 
 | 分类 | 题目 | 满分 |
 | --- | --- | ---: |
@@ -48,6 +50,7 @@ GPT‑6.2 Sol 与 Astra 沿用同一套八题和评分标准，通过 Codex Stan
 
 Grok 4.7 的四个短题样例随后通过 Grok 订阅的 Responses 接口补测，显式 High，正文上限设为 16,384 token。四关成绩依次为 100、100、100、90。最后一关的 JSON 在代码围栏内，只扣格式分。
 - `dist/data/completed-suite.json`：历史补充答卷；由前端合并规则决定适用范围。
+- [Antigravity High 答卷](../dist/data/antigravity-high.json)保存补测的文本、绘图原答与逐题判分，工程题成绩在 [圣诞树与并发缓存数据](../dist/data/christmas-cache-v1.json)。
 - `dist/data/playful-season.json`：新一期题目、评分与状态，和第一期成绩分开。
 - 其余 `demo`、`offline` 文件是演示或离线夹具；历史批次也不自动进入当前榜单。
 

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>圣诞树的十九秒</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="card" data-section="opening">
+    <header class="card-header">
+      <div class="title-group">
+        <h1>圣诞树的十九秒</h1>
+        <p class="subtitle">冬夜贺卡 · 随乐而舞</p>
+      </div>
+      <div class="status-badges" aria-live="polite">
+        <span id="section-pill" class="section-pill">序幕 · 静夜点灯</span>
+      </div>
+    </header>
+
+    <div id="stage" aria-label="圣诞树动画">
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <div class="stage-frame" aria-hidden="true"></div>
+    </div>
+
+    <audio id="music" preload="auto" src="../music.wav"></audio>
+
+    <section class="controls" aria-label="播放控制">
+      <div class="controls-top">
+        <div class="btn-group">
+          <button id="play" type="button" class="btn-primary" aria-label="播放音乐">
+            <span class="btn-icon" aria-hidden="true">▶</span>
+            <span class="btn-text">播放</span>
+          </button>
+          <button id="replay" type="button" class="btn-ghost" aria-label="从零重播" title="从零重播">
+            <span aria-hidden="true">↺</span>
+            <span class="btn-label">重播</span>
+          </button>
+          <button id="mute" type="button" class="btn-ghost" aria-label="静音切换" aria-pressed="false" title="静音">
+            <span class="mute-icon" aria-hidden="true">♪</span>
+            <span class="btn-label">声音</span>
+          </button>
+        </div>
+        <div class="time-readout" aria-label="当前播放时间">
+          <span id="time-now">00.00</span>
+          <span class="time-sep">/</span>
+          <span id="time-total">19.00</span>
+          <span class="time-unit">s</span>
+        </div>
+      </div>
+
+      <div class="seek-area">
+        <label class="seek-label" for="seek">
+          <span class="seek-title">进度</span>
+          <div class="seek-track-wrap">
+            <input id="seek" type="range" min="0" max="19" step="0.01" value="0" aria-label="音乐进度（秒）">
+            <div class="cue-marks" id="cue-marks" aria-hidden="true"></div>
+          </div>
+        </label>
+        <div class="section-ruler" aria-hidden="true">
+          <span class="ruler-mark" style="left: 0%">序幕</span>
+          <span class="ruler-mark" style="left: 44.21%">加速 8.4s</span>
+          <span class="ruler-mark ruler-mark-end" style="left: 91.32%">收束</span>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="tree.js"></script>
+</body>
+</html>

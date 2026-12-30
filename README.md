@@ -20,7 +20,7 @@
 
 [当前成绩榜](https://modeltest.cc/#checkup/results) 汇总实测答卷。动态鹈鹕播放器为本站示范。模型名称、思考强度和测试入口按实测记录展示。
 
-当前八题新增[外卖算价](https://modeltest.cc/#checkup/checkout)，满分 15。前七题沿用原 High 答卷换算权重。13 款模型具备新版总分，Terra、Gemini 3.8 Flash 和 MiniMax M3.1 Flash 保留待测。[账单原图与旧答卷](https://modeltest.cc/#checkup/receipt)收录在整活作品。
+当前八题包括[外卖算价](https://modeltest.cc/#checkup/checkout)，满分 15。[Gemini Neon 与 Claude Opus 5.5](https://modeltest.cc/#checkup/compare/gemini-neon/claude-opus55)通过 Antigravity 的 High 档补测。完成八题后才计算总分。Terra、Gemini 3.8 Flash 和 MiniMax M3.1 Flash 保留待测。[账单原图与旧答卷](https://modeltest.cc/#checkup/receipt)收录在整活作品。
 
 ## 历史记录与补测
 

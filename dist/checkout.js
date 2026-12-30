@@ -1,5 +1,5 @@
 import {esc} from './lib.js?v=20261101-short1';
-import {modelBadge} from './model-identity.js?v=20261230-high1';
+import {modelBadge} from './model-identity.js?v=20261231-agy1';
 import {arrowRight} from './ui-icons.js?v=20261101-short1';
 
 export const CHECKOUT_GROUPS=[
@@ -111,14 +111,14 @@ function checkoutItems(document){
     if(!/^[a-z0-9-]+$/.test(modelId)||items.has(modelId)||!harness)throw Error('外卖拼单模型记录不一致');
     let grading=null;
     if(row.status==='complete'){
-      if(typeof output!=='string'||output.length>12000||!route||!row.reportedModel||!row.requestedModel
+      if(typeof output!=='string'||output.length>12000||!route||!row.requestedModel||!(row.reportedModel||(harness==='Antigravity CLI'&&row.selectorEvidence===row.requestedModel))
         ||![row.finish].flat().some(f=>['stop','end_turn','completed','success'].includes(f)))throw Error('外卖拼单答卷不完整');
       grading=gradeCheckout(output);
       if(grading?.points!==expectedScore)throw Error('外卖拼单复算与发布记录不一致');
     }else if(row.status!=='pending'||!reason)throw Error('外卖拼单缺少待测原因');
     items.set(modelId,{
       taskId:'checkout',score:grading?grading.points*2/weights.checkout:null,harness,route,
-      effort:grading?'high':null,output,grading,reportedModel:row.reportedModel,reason:grading?'按可行分单、两店价格、最优与次低价格逐项复算。':reason,
+      effort:grading?'high':null,output,grading,reportedModel:row.reportedModel,selectedModel:row.selectorEvidence,reason:grading?'按可行分单、两店价格、最优与次低价格逐项复算。':reason,
     });
   }
   return items;
@@ -154,7 +154,7 @@ export function projectCheckout(book,document){
 export function checkoutAnswer(item){
   if(!item.grading)return `<p class="answer-empty">${esc(item.reason)}</p>`;
   const {scenarios,savings,points}=item.grading;
-  return `<p class="format-note">${esc(item.harness)} · ${esc(item.route)} · ${esc(item.reportedModel)}</p>
+  return `<p class="format-note">${esc(item.harness)} · ${esc(item.route)} · ${esc(item.reportedModel||(item.selectedModel+"（目录选项）"))}</p>
     <div class="answer-review"><span class="review-label">逐项复算 · ${points} / 15</span>
     <details class="answer-disclosure"><summary>查看扣分项与分项得分</summary>
     ${scenarios.map(({title,checks})=>`<h4>${title}</h4><ul>${checks.map(c=>`<li>${c.label} · <strong>${c.awarded} / ${c.max}</strong></li>`).join('')}</ul>`).join('')}

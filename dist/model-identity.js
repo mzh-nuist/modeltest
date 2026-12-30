@@ -12,6 +12,7 @@ const brands={
   gpt62:{family:'openai',icon:'openai'},
   gpt6:{family:'openai',icon:'openai'},
   gemini38:{family:'gemini',icon:'gemini'},
+  gemini:{family:'gemini',icon:'gemini'},
   mistral:{family:'mistral',icon:'mistral'},
   grok47:{family:'grok',icon:'grok'},
 };
@@ -21,5 +22,5 @@ export function modelIdentity(id){
 }
 export function modelBadge(id){
   const {icon,family}=modelIdentity(id);
-  return `<span class="model-badge brand-${family}" aria-hidden="true">${icon?`<img src="assets/brands/${icon}.svg?v=20261101-short1" width="24" height="24" alt="" decoding="async">`:'AI'}</span>`;
+  return `<span class="model-badge brand-${family}" aria-hidden="true">${icon?`<img src="assets/brands/${icon}.svg?v=${icon==='gemini'?'20261231-agy1':'20261101-short1'}" width="24" height="24" alt="" decoding="async">`:'AI'}</span>`;
 }

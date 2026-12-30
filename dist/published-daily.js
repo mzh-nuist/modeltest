@@ -3,15 +3,16 @@ import {answerEffort,effortBadge} from './thinking-effort.js?v=20261125-effort1'
 import {validateShortBank,validateShortResults,shortTaskPage,shortOverview,shortHighlights,bindShortChallenges} from './short-challenges.js?v=20261230-high1';
 import {mergeHighExpanded} from './high-expanded.js?v=20261125-effort1';
 import {validatePlayfulSeason,seasonPage,bindSeason} from './playful-season.js?v=20261123-suite2';
-import {studioModelPage,studioComparePage,bindAnswerNavigation} from './studio-pages.js?v=20261230-checkout1';
+import {studioModelPage,studioComparePage,bindAnswerNavigation} from './studio-pages.js?v=20261231-agy1';
 import {siteNotesPage} from './site-notes.js?v=20261127-links1';
-import {modelBadge} from './model-identity.js?v=20261230-high1';
-import {studioHome,studioArchive,studioWorks,studioRepairs} from './studio-home.js?v=20261230-checkout2';
+import {modelBadge} from './model-identity.js?v=20261231-agy1';
+import {studioHome,studioArchive,studioWorks,studioRepairs} from './studio-home.js?v=20261231-agy1';
 import {bindRepairViewer} from './repair-viewer.js?v=20261230-repair4';
-import {checkoutPage,projectCheckout} from './checkout.js?v=20261230-checkout1';
+import {checkoutPage,projectCheckout} from './checkout.js?v=20261231-agy1';
+import {addAntigravity,antigravitySource} from './antigravity-high.js?v=20261231-agy1';
 import {createCodexComparison,loadComparisonBatches} from './codex-comparison.js?v=20261230-high1';
 import {publishCodexMain,publishCodexShort} from './codex-publication.js?v=20261125-effort1';
-import {createChristmasChallenge,projectAgentTasks} from './christmas-challenge.js?v=20261230-checkout1';
+import {createChristmasChallenge,projectAgentTasks} from './christmas-challenge.js?v=20261231-agy1';
 import {createHarnessEval} from './harness-eval.js?v=20261125-effort1';
 import {modelPicker,bindModelPickers} from './model-picker.js?v=20261230-ui2';
 import {validateHighSuite,projectHighSuite,highPanel} from './high-suite.js?v=20261125-effort1';
@@ -19,7 +20,7 @@ import {EFFORTS,validateEffortMatrix,projectEffortMatrix,effortPanel,effortOverv
 import {extractDrawing,validateCompletedSuite,completionCard,completionComparison,zebraPage} from './completed-suite.js?v=20261230-checkout1';
 import {validateWeightedSuite,weightedScoreboard,weightedSummary,weightedModelSummary,weightedDetails,weightedRubric,weightedGrade,points,formatPoints} from './weighted-score.js?v=20261230-checkout1';
 import {receiptTeaser,createReceiptController} from './receipt-test.js?v=20261230-checkout1';
-import {createAudienceController} from './traffic.js?v=20261230-checkout1';
+import {createAudienceController} from './traffic.js?v=20261231-agy1';
 import {validateCheckupBank,validateCheckupReport,previewableCheckupSVG,parseCheckupJSON} from './checkup-data.js?v=20261101-short1';
 import {checkupSVG} from './checkup-view.js?v=20261101-short1';
 import {validateDailyScores,suiteScoreboard,suiteScoreDetails,suiteSummary,personalStars,readRatings,saveRatings,suiteRubric} from './daily-score.js?v=20261101-short1';
@@ -112,7 +113,7 @@ function comparison(data,bank,a,b,book=null){
 function checkoutMethod(book){
   return header('八题怎么打分？','日常对话 35 分 · 工程作品 30 分 · 视觉表达 20 分 · 算价决策 15 分')+
   `<section class="panel"><div class="panel-body checkup-how">
-    <p>前七题沿用已有 High 答卷，按原得分比例换算到新满分。第八题「外卖算价」使用本轮各模型的 High 答卷，逐项自动核算。</p>
+    <p>已有答卷按原得分比例换算。新增模型在 Antigravity 的 High 档跑同一套题。第八题「外卖算价」统一逐项自动核算。</p>
     <p>八题评完才排名，同分并列。总分先加总再保留一位小数，各分项也独立取一位小数。待测保留空值。80 分合格，90 分优秀，星级按本站分档显示。</p>
     <p><a href="#checkup/checkout">查看外卖算价实测</a> · <a href="#checkup/receipt">账单整活与旧答卷</a> · <a href="data/checkout-v1.json" download>下载本轮公开答卷</a></p>
     <div class="weighted-criteria">${book.tasks.map(task=>`<details><summary><span>${e(task.name)}</span><strong>${task.weight} 分</strong></summary>
@@ -142,7 +143,7 @@ export function createPublishedDailyController({main,rerender}){
   const ratingKey='zhufeng-daily-six-personal-stars-v1';const audience=createAudienceController({main,rerender});const receipt=createReceiptController({main,rerender});
   const active=()=>!location.hash||location.hash.startsWith('#checkup');
   bindModelPickers(main,{getModels:()=>data?.models||[],onPick:(values,side)=>{location.hash='checkup/compare/'+values.join('/');globalThis.requestAnimationFrame?.(()=>main.querySelector('[data-model-picker="'+side+'"] > summary')?.focus({preventScroll:true}));}});
-  let currentBatch,receiptBook;
+  let currentBatch,receiptBook,receiptModels;
   function loadNative() {
     return currentBatch ??= fetchText('native-high.json').then(JSON.parse);
   }
@@ -196,10 +197,11 @@ export function createPublishedDailyController({main,rerender}){
       'high-suite.json','high-model-limits.json','high-expanded.json',
     ];
     try {
-      const [published,agent,native,batches,checkout] = await Promise.all([
+      const [published,agent,native,batches,checkout,antigravity] = await Promise.all([
         Promise.all(files.map(async file=>parseCheckupJSON(await fetchText(file)))),
         christmasChallenge.evidence(), loadNative(),
         loadBatches(), fetchText('checkout-v1.json?v=20261230-checkout1').then(JSON.parse),
+        fetch(antigravitySource).then(response=>response.ok?response.json():null).catch(()=>null),
       ]);
       const [daily,questions,scores,completed,highRuns,limits,expanded] = published;
       bank = validateCheckupBank(questions);
@@ -221,8 +223,11 @@ export function createPublishedDailyController({main,rerender}){
       previousData = data;
       previousBook = book;
       ({data,book}=mergeNativeMain({data,book},native,bank,agent));
+      receiptModels = data.models;
       receiptBook = projectAgentTasks(book,agent);
-      book = projectCheckout(receiptBook,checkout);
+      const combined=antigravity?addAntigravity(data,book,checkout,antigravity):null;
+      if(combined)data=combined.data;
+      book=projectCheckout(combined?projectAgentTasks(combined.book,agent):receiptBook,combined?.checkout||checkout);
       try { ratings = readRatings(localStorage,ratingKey,data); }
       catch { saved = false; }
     } catch (err) {
@@ -256,7 +261,7 @@ export function createPublishedDailyController({main,rerender}){
     if(repairRun===undefined)return '<p role="status">正在读取鹈鹕返工答卷…</p>';
     return studioRepairs(data,book,bank,{history:{data:previousData,book:previousBook},repairRun,repairUnavailable:repairRun===false});
   }
-  function render(parts=[]){if(data?.models.some(m=>m.id==='claude-sonnet56'))parts=parts.map(p=>p==='claude-sonnet55'?'claude-sonnet56':p==='gpt62-astra'&&data.models.some(m=>m.id==='gpt63-astra')?'gpt63-astra':p);if(parts[0]==='codex-gpt62')return codexComparison();if(parts[0]==='harness')return harnessEval();if(parts[0]==='agent-challenge')return christmasChallenge.render(parts[1],parts[2]);if(parts[0]==='privacy')return siteNotesPage();const [page,id,other]=parts;if(page==='season')return renderSeason(id);if((!data||!book?.agentTasks)&&!error){load();if(!page)loadShorts();return '<p role="status">正在读取已发布的真实答卷…</p>';}if(error)return header('实测答卷暂时没有读出来',error,'<a href="#selftest">使用手动自测工具</a>');if(page==='play'||page==='works')return studioWorks(data,book,page==='play'?'':id,other);if(page==='repairs')return renderRepairs();if(page==='reasoning'||page==='edit')return '<p class="checkup-warning">旧版题目 · 历史答卷</p>'+publishedTask(previousData,bank,page,previousBook);if(page==='model'&&book.highOnly&&other&&other!=='high')return header('本轮只测HIGH','其他档位已停止，不参与本轮成绩。','<a href="#checkup/model/'+e(id)+'">查看本轮HIGH答卷 →</a>');if(page==='history')return historyPage(historyData,bank,historyBook,id,other,ratings);if(page==='efforts'&&book.highOnly)return publishedHome(data,bank,book,{ratings,filter,saved});if(page==='efforts')return effortOverview(book);if(page==='model'&&matrix&&EFFORTS.includes(other)){const shown=projectEffortMatrix(matrix,historyData,historyBook,bank,{[id]:other});return publishedModel(shown.data,bank,id,shown.book,{rating:ratings[id]||0});}if(page==='zebra')return zebraPage(book,data);if(page==='audience')return audience.render();if(page==='receipt')return receipt.render(data.models,receiptBook,{exhibit:true});if(page==='checkout')return checkoutPage(data,book);if(page==='results')return studioArchive(data,book,{ratings,filter,saved});if(!page){loadShorts();return publishedHome(data,bank,book,{ratings,filter,saved,shortHighlights:shortHighlights(shorts,shortResults),agentRun:christmasChallenge.forModel('grok47')});}if(page==='model'&&book.schemaVersion.startsWith('daily-weighted-'))return publishedModel(data,bank,id,book,{rating:ratings[id]||0});if(page==='model'){const m=data.models.find(x=>x.id===id),row=book.models.find(x=>x.modelId===id);if(!m||!row)return missing();const s=suiteSummary(row);return publishedModel(data,bank,id,book).replace(condition(m),`<section class="panel"><div class="panel-body"><h2>六项测试集 · ${s.complete?s.total+' / 12 分':'待评完'}</h2><p>${s.passed} / 6 项通过 · ${s.fullPass?'整套通过':'未全部通过'} · 助手初评</p>${personalStars(m,ratings[id]||0)}<p class="evidence-meta">${saved?'星评仅保存在当前浏览器，不改变测试成绩。':'浏览器未允许保存；星评仅在当前页面有效。'}</p>${suiteScoreDetails(row)}</div></section>`+condition(m));}if(page==='compare')return comparison(data,bank,id,other,book);if(page==='how'&&book.checkoutEdition)return checkoutMethod(book);if(page==='how')return method(data)+(book.schemaVersion.startsWith('daily-weighted-')?weightedRubric(book):suiteRubric());if(page==='contact')return contact();return publishedTask(data,bank,page,book);}
+  function render(parts=[]){if(data?.models.some(m=>m.id==='claude-sonnet56'))parts=parts.map(p=>p==='claude-sonnet55'?'claude-sonnet56':p==='gpt62-astra'&&data.models.some(m=>m.id==='gpt63-astra')?'gpt63-astra':p);if(parts[0]==='codex-gpt62')return codexComparison();if(parts[0]==='harness')return harnessEval();if(parts[0]==='agent-challenge')return christmasChallenge.render(parts[1],parts[2]);if(parts[0]==='privacy')return siteNotesPage();const [page,id,other]=parts;if(page==='season')return renderSeason(id);if((!data||!book?.agentTasks)&&!error){load();if(!page)loadShorts();return '<p role="status">正在读取已发布的真实答卷…</p>';}if(error)return header('实测答卷暂时没有读出来',error,'<a href="#selftest">使用手动自测工具</a>');if(page==='play'||page==='works')return studioWorks(data,book,page==='play'?'':id,other);if(page==='repairs')return renderRepairs();if(page==='reasoning'||page==='edit')return '<p class="checkup-warning">旧版题目 · 历史答卷</p>'+publishedTask(previousData,bank,page,previousBook);if(page==='model'&&book.highOnly&&other&&other!=='high')return header('本轮只测HIGH','其他档位已停止，不参与本轮成绩。','<a href="#checkup/model/'+e(id)+'">查看本轮HIGH答卷 →</a>');if(page==='history')return historyPage(historyData,bank,historyBook,id,other,ratings);if(page==='efforts'&&book.highOnly)return publishedHome(data,bank,book,{ratings,filter,saved});if(page==='efforts')return effortOverview(book);if(page==='model'&&matrix&&EFFORTS.includes(other)){const shown=projectEffortMatrix(matrix,historyData,historyBook,bank,{[id]:other});return publishedModel(shown.data,bank,id,shown.book,{rating:ratings[id]||0});}if(page==='zebra')return zebraPage(book,data);if(page==='audience')return audience.render();if(page==='receipt')return receipt.render(receiptModels,receiptBook,{exhibit:true});if(page==='checkout')return checkoutPage(data,book);if(page==='results')return studioArchive(data,book,{ratings,filter,saved});if(!page){loadShorts();return publishedHome(data,bank,book,{ratings,filter,saved,shortHighlights:shortHighlights(shorts,shortResults),agentRun:christmasChallenge.forModel('grok47')});}if(page==='model'&&book.schemaVersion.startsWith('daily-weighted-'))return publishedModel(data,bank,id,book,{rating:ratings[id]||0});if(page==='model'){const m=data.models.find(x=>x.id===id),row=book.models.find(x=>x.modelId===id);if(!m||!row)return missing();const s=suiteSummary(row);return publishedModel(data,bank,id,book).replace(condition(m),`<section class="panel"><div class="panel-body"><h2>六项测试集 · ${s.complete?s.total+' / 12 分':'待评完'}</h2><p>${s.passed} / 6 项通过 · ${s.fullPass?'整套通过':'未全部通过'} · 助手初评</p>${personalStars(m,ratings[id]||0)}<p class="evidence-meta">${saved?'星评仅保存在当前浏览器，不改变测试成绩。':'浏览器未允许保存；星评仅在当前页面有效。'}</p>${suiteScoreDetails(row)}</div></section>`+condition(m));}if(page==='compare')return comparison(data,bank,id,other,book);if(page==='how'&&book.checkoutEdition)return checkoutMethod(book);if(page==='how')return method(data)+(book.schemaVersion.startsWith('daily-weighted-')?weightedRubric(book):suiteRubric());if(page==='contact')return contact();return publishedTask(data,bank,page,book);}
   main.addEventListener('click',ev=>{const button=ev.target.closest('[data-suite-star]');if(!button||!active()||!data)return;const id=button.dataset.suiteStar,n=Number(button.dataset.rating);if(!data.models.some(m=>m.id===id)||!Number.isInteger(n)||n<1||n>5)return;if(ratings[id]===n)delete ratings[id];else ratings[id]=n;try{saved=saveRatings(localStorage,ratingKey,data,ratings);}catch{saved=false;}rerender();const star=main.querySelector(`[data-suite-star="${id}"][data-rating="${n}"]`),disclosure=star?.closest('.reader-rating');if(disclosure)disclosure.open=true;star?.focus({preventScroll:true});});
   main.addEventListener('change',ev=>{if(active()&&ev.target.hasAttribute('data-suite-filter')){filter=ev.target.value;rerender();main.querySelector('[data-suite-filter]')?.focus({preventScroll:true});}});
   main.addEventListener('change',ev=>{if(!active()||!data||!ev.target.hasAttribute('data-pub-compare'))return;const selects=[...main.querySelectorAll('[data-pub-compare]')];const values=selects.map(s=>s.value);if(values[0]===values[1])values[1-Number(ev.target.dataset.pubCompare)]=data.models.find(m=>m.id!==ev.target.value).id;location.hash='checkup/compare/'+values.join('/');});

@@ -1,4 +1,4 @@
-import {modelBadge} from './model-identity.js?v=20261230-high1';
+import {modelBadge} from './model-identity.js?v=20261231-agy1';
 
 const topics = [
   ['八题实测榜', 'results', '模型成绩 排行 榜单'],
@@ -15,7 +15,7 @@ const topics = [
   ['测试方法与评分', 'how', '规则 权重 思考强度'],
   ['翻车修复', 'repairs', '错误 返工'],
 ].map(([name,route,keywords])=>({name,route,keywords}));
-const aliases = {GPT:'OpenAI', Qwen:'通义 千问 阿里', GLM:'智谱', Claude:'Anthropic', Kimi:'月之暗面', MiniMax:'海螺', DeepSeek:'深度求索', Grok:'xAI'};
+const aliases = {GPT:'OpenAI', Qwen:'通义 千问 阿里', GLM:'智谱', Claude:'Anthropic', Gemini:'Google 谷歌', Kimi:'月之暗面', MiniMax:'海螺', DeepSeek:'深度求索', Grok:'xAI'};
 
 function normalize(value) {
   return String(value??'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
