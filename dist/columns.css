@@ -455,3 +455,29 @@ body.published-mode .edit-pair>div+div mark {background:color-mix(in srgb,var(--
   body.published-mode .work-paging .ui-icon {display:none}
   body.published-mode .exhibit .work-score strong {font-size:23px}
 }
+
+/* Pelican repair evidence keeps the images together at phone widths. */
+body.published-mode .repair-pairs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+body.published-mode .repair-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-block:1px solid var(--line)}
+body.published-mode .repair-pair figure {display:flex;flex-direction:column;min-width:0;margin:0}
+body.published-mode .repair-pair figure+figure {border-left:1px solid var(--line);background:var(--soft)}
+body.published-mode .repair-pair figcaption {display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 12px}
+body.published-mode .repair-pair figure p {margin:10px 12px 14px;font-size:16px;line-height:1.7;color:var(--ink)}
+body.published-mode .repair-pair img {object-fit:contain;background:#f4f6fa}
+body.published-mode .repair-pair .work-picture {border:0}
+body.published-mode .repair-pair .work-score {min-width:0}
+body.published-mode .repair-pair .work-score strong {font-size:22px}
+body.published-mode .repair-pair-card .work-evidence {padding:4px 16px}
+body.published-mode .repair-checks {list-style:none;margin:0;padding:0;max-width:25em}
+body.published-mode .repair-checks li {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:16px}
+body.published-mode .repair-method {margin:-6px 0 10px;padding:0}
+body.published-mode .repair-method p {max-width:55em}
+body.published-mode .repair-image-missing {display:grid;place-items:center;aspect-ratio:4/3;padding:8px;background:var(--paper);text-align:center;color:var(--muted)}
+@media(max-width:960px){
+  body.published-mode .repair-pairs {grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  body.published-mode .repair-pair figcaption {padding:8px;font-size:15px}
+  body.published-mode .repair-pair .work-score strong {font-size:19px}
+  body.published-mode .repair-pair figure p {margin:8px 9px 12px}
+}

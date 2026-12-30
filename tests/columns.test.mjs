@@ -95,9 +95,11 @@ test('controller supports all column routes and old play links show identified w
       return {ok:true,text:async()=>payload,json:async()=>JSON.parse(payload)};
     };
     let done;const ready=new Promise(resolve=>done=resolve);
+    let finishRepairs;const repairsReady=new Promise(resolve=>finishRepairs=resolve);
     const main={addEventListener(){},querySelectorAll:()=>[]};
     const controller=createPublishedDailyController({main,rerender:()=>{
       if(controller.render().includes('href="#checkup/season/boss-sokoban"'))done();
+      if(globalThis.location.hash==='#checkup/repairs')finishRepairs(controller.render(['repairs']));
     }});
     controller.render();await ready;
     const homepage=controller.render();
@@ -106,7 +108,7 @@ test('controller supports all column routes and old play links show identified w
     assert.match(homepage,/href="#checkup\/season\/boss-sokoban"/);
     assert.match(homepage,/href="#checkup\/season\/gear-scam"/);
     assert.match(homepage,/href="#checkup\/agent-challenge\/grok"/);
-    for(const route of [[],['results'],['works'],['works','visual'],['works','zebra','kimi-k3'],['repairs'],['play'],['compare']]){
+    for(const route of [[],['results'],['works'],['works','visual'],['works','zebra','kimi-k3'],['play'],['compare']]){
       const html=controller.render(route);
       assert.ok(html.length>100);assert.doesNotMatch(html,/暂时没有读出来|data-blind|data-suite-star|先猜|data-home-warmup/);
     }
@@ -150,6 +152,13 @@ test('controller supports all column routes and old play links show identified w
     for(const {model} of drawingCatalog(current.data,current.book).visual){
       assert.ok(pelican.includes(`href="#checkup/works/visual/${model.id==='claude-sonnet55'?'claude-sonnet56':model.id}"`));
     }
+    globalThis.location.hash='#checkup/repairs';
+    assert.match(controller.render(['repairs']),/正在读取鹈鹕返工答卷/);
+    const repairs=await repairsReady;
+    const cards=repairs.split('data-repair-model=').slice(1);
+    assert.equal(cards.length,5);
+    assert.equal(cards.filter(card=>card.includes('>修好了<')).length,2);
+    assert.match(cards.find(card=>card.startsWith('"grok47"')),/SVG 交付合规<strong class="result-label fail">未通过/);
   }finally{globalThis.fetch=saved.fetch;globalThis.location=saved.location;globalThis.localStorage=saved.storage;}
 });
 

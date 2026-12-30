@@ -37,8 +37,8 @@ export function drawingCatalog(data,book){
     })];
   }));
 }
-function artImage(entry,eager=false){
-  return `<img class="work-image" src="data:image/svg+xml;charset=utf-8,${e(encodeURIComponent(entry.svg))}" alt="${e(entry.model.name)}的${e(artTasks[entry.task.id].name)}原作" loading="${eager?'eager':'lazy'}" decoding="async" width="800" height="600">`;
+function artImage(entry,eager=false,version='原作'){
+  return `<img class="work-image" src="data:image/svg+xml;charset=utf-8,${e(encodeURIComponent(entry.svg))}" alt="${e(entry.model.name)}的${e(artTasks[entry.task.id].name)}${version}" loading="${eager?'eager':'lazy'}" decoding="async" width="800" height="600">`;
 }
 function exhibitHead(title,action,navLabel,controls){
   return `<header class="overview-surface exhibit-head">
@@ -271,7 +271,42 @@ function editCard({model,item,outputs},task,changes,historicalEdit){
     <details class="work-evidence"><summary>判分依据</summary><p>${e(item.weightedNote||item.reason)}</p></details>
   </article>`;
 }
-export function studioRepairs(data,book,bank,{history}={}){
+const repairCriteria=['双脚踩踏板','身体坐在车座上','翅膀扶车把','两个车轮连车架','SVG 交付合规'];
+function repairPair(entry,record){
+  const {model,task,item,score}=entry;
+  if(record?.before!==item.measurement.output)return artCard(entry,{issue:true});
+  const {after,checks,note,harness,route}=record;
+  const svg=extractDrawing(after).svg;
+  const safe=previewableCheckupSVG(svg);
+  const scored=Array.isArray(checks)&&checks.length===repairCriteria.length&&checks.every(value=>typeof value==='boolean');
+  const result=scored?(safe&&record.structure?(checks.every(Boolean)?10:5):0):null;
+  const label=result===null?'未取得完整答卷':result===10?'修好了':result>score?'有改善':result===score?'仍有问题':'分数下降';
+  const caption=sceneCaptions.find(([fragment])=>(item.weightedNote||item.reason).includes(fragment))?.[1];
+  const original=url('works/visual/'+model.id);
+  return `<article class="work-card repair-pair-card" data-repair-model="${e(model.id)}">
+    <header>${modelLink(model,`<small class="effort-label">${e(harness)} · High</small>`)}<span class="result-label ${result===10?'pass':result===null?'pending':'partial'}">${label}</span></header>
+    <div class="repair-pair">
+      <figure>
+        <figcaption><strong>返工前</strong>${workScore(score,task.weight)}</figcaption>
+        <a class="work-picture" href="${original}" aria-label="查看${e(model.name)}的返工前原作">${artImage(entry)}</a>
+        <p>${e(caption||item.weightedNote||item.reason)}</p>
+      </figure>
+      <figure>
+        <figcaption><strong>返工后</strong>${workScore(result,task.weight)}</figcaption>
+        ${safe&&scored?artImage({...entry,svg},false,'返工作品'):'<div class="repair-image-missing">没有可展示的返工图</div>'}
+        <p>${e(note)}</p>
+      </figure>
+    </div>
+    <details class="work-evidence">
+      <summary>判分与返工原答</summary>
+      <p>${e(route)} · 接入记录 ${e(record.reportedModel)}</p>
+      ${scored?`<ul class="repair-checks">${repairCriteria.map((name,i)=>`<li>${name}<strong class="result-label ${checks[i]?'pass':'fail'}">${checks[i]?'通过':'未通过'}</strong></li>`).join('')}</ul>`:''}
+      ${after?originalText(after):''}
+      ${link('works/visual/'+model.id,'查看第一轮原答')}
+    </details>
+  </article>`;
+}
+export function studioRepairs(data,book,bank,{history,repairRun,repairUnavailable=false}={}){
   const issues=drawingCatalog(data,book).visual.filter(x=>x.item.score!==null&&x.item.score<2);
   // The edit task was retired. Its two turns must stay paired with the original model version.
   const source=history||{data,book};
@@ -284,12 +319,18 @@ export function studioRepairs(data,book,bank,{history}={}){
   const prompt=bank.tasks.find(t=>t.id==='edit').prompts.at(-1);
   const changes=[...prompt.matchAll(/“([^”]+)”/g)].map(match=>match[1]);
   const jump=(id,count,unit,label)=>`<button type="button" data-repair-jump="repair-${id}">${exhibitNumber(count,unit,label)}${arrowRight}</button>`;
-  const controls=jump('scenes',issues.length,'幅','鹈鹕翻车')+jump('edits',edits.length,'组','改字前后');
+  const records=new Map((repairRun?.records||[]).map(row=>[row.modelId,row]));
+  const controls=jump('scenes',issues.length,repairRun?'组':'幅',repairRun?'鹈鹕返工':'鹈鹕翻车')+jump('edits',edits.length,'组','改字前后');
   return `<div class="column-page exhibit">
     ${exhibitHead('翻车修复',link('harness','代码修复实测'),'本页内容',controls)}
     <section class="column-section repair-section" id="repair-scenes" tabindex="-1">
-      ${sectionHead('','鹈鹕骑车','works/visual','同题作品')}
-      ${issues.length?`<p class="repair-status">以下原画尚无返工答卷</p>
+      ${sectionHead('',repairRun?'鹈鹕返工前后':'鹈鹕骑车','works/visual','同题作品')}
+      ${repairRun?`<details class="work-evidence repair-method"><summary>返工题目与评分标准</summary>
+        <p>每款模型收到相同的返工指令，并带上原题和它自己的初稿。返工单独计分。</p>
+        <p>${e(repairRun.prompt)}</p>
+        <p>10 分须交付合规 SVG，四处连接都正确。安全可预览且主要结构成立，但连接或格式仍有问题，得 5 分。无法预览或主要结构不成立，得 0 分。</p></details>`:''}
+      ${issues.length?repairRun?`<div class="repair-pairs">${issues.map(entry=>repairPair(entry,records.get(entry.model.id))).join('')}</div>`
+        :`<p class="repair-status">${repairUnavailable?'返工答卷暂时未能读取':'以下原画尚无返工答卷'}</p>
         <div class="work-grid">${issues.map((entry,i)=>artCard(entry,{issue:true,eager:i<3})).join('')}</div>`
         :'<p>本批没有已评分的绘画失误记录。</p>'}
     </section>
