@@ -6,7 +6,8 @@ import {validatePlayfulSeason,seasonPage,bindSeason} from './playful-season.js?v
 import {studioModelPage,studioComparePage,bindAnswerNavigation} from './studio-pages.js?v=20261230-ui2';
 import {siteNotesPage} from './site-notes.js?v=20261127-links1';
 import {modelBadge} from './model-identity.js?v=20261230-high1';
-import {studioHome,studioArchive,studioWorks,studioRepairs} from './studio-home.js?v=20261230-repair3';
+import {studioHome,studioArchive,studioWorks,studioRepairs} from './studio-home.js?v=20261230-repair4';
+import {bindRepairViewer} from './repair-viewer.js?v=20261230-repair4';
 import {createCodexComparison,loadComparisonBatches} from './codex-comparison.js?v=20261230-high1';
 import {publishCodexMain,publishCodexShort} from './codex-publication.js?v=20261125-effort1';
 import {createChristmasChallenge,projectAgentTasks} from './christmas-challenge.js?v=20261230-high1';
@@ -119,6 +120,7 @@ export function createPublishedDailyController({main,rerender}){
   });
   const harnessEval=createHarnessEval(()=>{if(location.hash==='#checkup/harness')rerender();});
   bindAnswerNavigation(main);
+  bindRepairViewer(main);
   main.addEventListener('click',event=>{const jump=event.target.closest('[data-repair-jump]');if(!jump)return;const target=main.querySelector('#'+jump.dataset.repairJump);if(target){target.scrollIntoView({block:'start',behavior:'instant'});target.focus({preventScroll:true});}});
   let shorts=null,shortResults=null,shortError='',shortLoading,seasonLoading,batchLoading,data=null,bank=null,book=null,previousBook=null,previousData=null,season=null,matrix=null,historyData=null,historyBook=null,error='',loading,ratings={},filter='all',saved=true;
   bindSeason(main,()=>season);

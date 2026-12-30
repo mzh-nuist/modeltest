@@ -486,6 +486,46 @@ body.published-mode .repair-pair figcaption {display:flex;align-items:center;jus
 body.published-mode .repair-pair figure p {margin:10px 12px 14px;font-size:16px;line-height:1.7;color:var(--ink)}
 body.published-mode .repair-pair img {object-fit:contain;background:#f4f6fa}
 body.published-mode .repair-pair .work-picture {border:0}
+body.published-mode .repair-pair .repair-thumbnail {width:100%;padding:0;border-radius:0;cursor:zoom-in;touch-action:manipulation}
+body.published-mode .repair-thumbnail .work-expand {right:8px;bottom:8px;padding:2px 6px;font-size:14px}
+body.published-mode .repair-thumbnail .work-expand .ui-icon {width:15px;height:15px}
+body.published-mode .repair-thumbnail:is(:hover,:focus-visible) .work-expand {border-color:var(--accent);color:#3355cc}
+body.published-mode:has(.repair-viewer[open]) {overflow:hidden}
+body.published-mode .repair-viewer {
+  width:min(980px,calc(100% - 24px));
+  max-height:calc(100dvh - 16px);
+  margin:auto;
+  padding:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  background:var(--panel);
+  color:var(--ink);
+  border:1px solid var(--control-line);
+  border-radius:14px;
+}
+body.published-mode .repair-viewer::backdrop {background:rgba(9,16,26,.76)}
+body.published-mode .repair-viewer>header {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px}
+body.published-mode .repair-viewer>header h2 {margin:0;font-size:clamp(16px,2.3vw,22px);font-weight:650;line-height:1.35;overflow-wrap:anywhere}
+body.published-mode .repair-viewer>header form {flex:none;margin:0}
+body.published-mode .repair-viewer>header button {width:44px;padding:0;font-size:26px;line-height:1}
+body.published-mode .repair-viewer button {min-height:44px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);font:inherit;touch-action:manipulation}
+body.published-mode .repair-viewer button:is(:hover,:focus-visible) {border-color:var(--accent);color:var(--accent)}
+body.published-mode .repair-viewer-tools {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px 10px}
+body.published-mode .repair-viewer-tools>div {display:flex;gap:6px}
+body.published-mode .repair-viewer-tools button {padding:4px 10px;font-size:15px;white-space:nowrap}
+body.published-mode .repair-viewer-tools button[aria-pressed=true] {background:var(--soft);color:var(--accent);border-color:var(--accent);font-weight:600}
+body.published-mode .repair-viewer-tools button:disabled {opacity:.48;cursor:default}
+body.published-mode .repair-viewer-viewport {width:100%;aspect-ratio:4/3;max-height:calc(100dvh - 138px);overflow:hidden;background:#eef1f5;overscroll-behavior:contain}
+body.published-mode .repair-viewer-viewport:focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
+body.published-mode .repair-viewer-viewport img {display:block;width:100%;height:100%;max-width:none;object-fit:contain;user-select:none}
+body.published-mode .repair-viewer-viewport.is-zoomed {overflow:auto;cursor:grab;scrollbar-width:none;touch-action:none}
+body.published-mode .repair-viewer-viewport.is-zoomed:active {cursor:grabbing}
+body.published-mode .repair-viewer-viewport.is-zoomed img {width:200%;height:200%}
+@media(max-width:420px){
+  body.published-mode .repair-viewer {width:calc(100% - 12px)}
+  body.published-mode .repair-viewer-tools {padding-inline:8px;gap:5px}
+  body.published-mode .repair-viewer-tools button {padding-inline:8px}
+}
 body.published-mode .repair-pair .work-score {min-width:0}
 body.published-mode .repair-pair .work-score strong {font-size:22px}
 body.published-mode .repair-pair-card .work-evidence {padding:4px 16px}

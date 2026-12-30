@@ -4,6 +4,7 @@ import {weightedSummary,scoreParts,scorePartsLabel,scoreBar,points,formatPoints,
 import {extractDrawing} from './completed-suite.js?v=20261230-high1';
 import {previewableCheckupSVG} from './checkup-data.js?v=20261101-short1';
 import {modelBadge} from './model-identity.js?v=20261230-high1';
+import {repairViewer} from './repair-viewer.js?v=20261230-repair4';
 
 const e=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const url=(route='')=>'#checkup'+(route?'/'+route:'');
@@ -309,24 +310,29 @@ function repairSummary(cases){
     </table>
   </section>`;
 }
+function repairThumbnail(entry,side){
+  const label=side==='before'?'返工前':'返工后';
+  return `<button class="work-picture repair-thumbnail" type="button" data-repair-view="${side}" aria-haspopup="dialog" aria-label="放大${e(entry.model.name)}的${label}作品">
+    ${artImage(entry,false,label)}<span class="work-expand" aria-hidden="true">放大 ${arrowUpRight}</span>
+  </button>`;
+}
 function repairPair({entry,record,review}){
   const {model,task,item,score}=entry;
   if(!review)return artCard(entry,{issue:true});
   const {after,drawingChecks,outputFormat,note,harness,route}=record;
   const {svg,safe,scored,result,label,labelClass}=review;
   const caption=sceneCaptions.find(([fragment])=>(item.weightedNote||item.reason).includes(fragment))?.[1];
-  const original=url('works/visual/'+model.id);
   return `<article class="work-card repair-pair-card" data-repair-model="${e(model.id)}" id="${e(repairAnchor(model.id))}" tabindex="-1" aria-label="${e(model.name)}返工对照">
     <header>${modelLink(model,`<small class="effort-label">${e(harness)} · High</small>`)}<span class="result-label ${labelClass}">${label}</span></header>
     <div class="repair-pair">
       <figure>
         <figcaption><strong>返工前</strong>${workScore(score,task.weight)}</figcaption>
-        <a class="work-picture" href="${original}" aria-label="查看${e(model.name)}的返工前原作">${artImage(entry)}</a>
+        ${repairThumbnail(entry,'before')}
         <p>${e(caption||item.weightedNote||item.reason)}</p>
       </figure>
       <figure>
         <figcaption><strong>返工后</strong>${workScore(result,task.weight)}</figcaption>
-        ${safe&&scored?artImage({...entry,svg},false,'返工作品'):'<div class="repair-image-missing">没有可展示的返工图</div>'}
+        ${safe&&scored?repairThumbnail({...entry,svg},'after'):'<div class="repair-image-missing">没有可展示的返工图</div>'}
         <p>${e(note)}</p>
       </figure>
     </div>
@@ -377,6 +383,7 @@ export function studioRepairs(data,book,bank,{history,repairRun,repairUnavailabl
         :`<p class="repair-status">${repairUnavailable?'返工答卷暂时未能读取':'以下原画尚无返工答卷'}</p>
         <div class="work-grid">${issues.map((entry,i)=>artCard(entry,{issue:true,eager:i<3})).join('')}</div>`
         :'<p>本批没有已评分的绘画失误记录。</p>'}
+      ${cases.some(entry=>entry.review)?repairViewer():''}
     </section>
     <section class="column-section repair-section" id="repair-edits" tabindex="-1">
       ${sectionHead('','改字前后','edit','题目与答卷')}

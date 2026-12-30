@@ -162,6 +162,9 @@ test('controller supports all column routes and old play links show identified w
     for(const modelId of summaryOrder)assert.ok(repairs.includes(`id="repair-model-${modelId}" tabindex="-1"`));
     const cards=repairs.split('data-repair-model=').slice(1);
     assert.equal(cards.length,5);
+    assert.equal((repairs.match(/data-repair-view="before"/g)||[]).length,5);
+    assert.equal((repairs.match(/data-repair-view="after"/g)||[]).length,5);
+    assert.equal((repairs.match(/<dialog class="repair-viewer"/g)||[]).length,1);
     assert.equal(cards.filter(card=>card.includes('>修对了<')).length,3);
     const grokRepair=cards.find(card=>card.startsWith('"grok47"'));
     assert.match(grokRepair,/>修对了</);
