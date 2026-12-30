@@ -1797,4 +1797,5 @@
   renderCueTicks();
   resizeCanvas();
   updatePlayButtonUi();
+  for (const control of [playBtn, replayBtn, muteBtn, seek]) control.disabled = false;
 })();

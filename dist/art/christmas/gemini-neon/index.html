@@ -29,15 +29,15 @@
     <section class="controls" aria-label="播放控制">
       <div class="controls-top">
         <div class="btn-group">
-          <button id="play" type="button" class="btn-primary" aria-label="播放音乐">
+          <button disabled id="play" type="button" class="btn-primary" aria-label="播放音乐">
             <span class="btn-icon" aria-hidden="true">▶</span>
             <span class="btn-text">播放</span>
           </button>
-          <button id="replay" type="button" class="btn-ghost" aria-label="从零重播" title="从零重播">
+          <button disabled id="replay" type="button" class="btn-ghost" aria-label="从零重播" title="从零重播">
             <span aria-hidden="true">↺</span>
             <span class="btn-label">重播</span>
           </button>
-          <button id="mute" type="button" class="btn-ghost" aria-label="静音切换" aria-pressed="false" title="静音">
+          <button disabled id="mute" type="button" class="btn-ghost" aria-label="静音切换" aria-pressed="false" title="静音">
             <span class="mute-icon" aria-hidden="true">♪</span>
             <span class="btn-label">声音</span>
           </button>
@@ -54,7 +54,7 @@
         <label class="seek-label" for="seek">
           <span class="seek-title">进度</span>
           <div class="seek-track-wrap">
-            <input id="seek" type="range" min="0" max="19" step="0.01" value="0" aria-label="音乐进度（秒）">
+            <input disabled id="seek" type="range" min="0" max="19" step="0.01" value="0" aria-label="音乐进度（秒）">
             <div class="cue-marks" id="cue-marks" aria-hidden="true"></div>
           </div>
         </label>
@@ -66,6 +66,6 @@
       </div>
     </section>
   </main>
-  <script src="tree.js"></script>
+  <script src="tree.js?v=20261231-agy3"></script>
 </body>
 </html>
