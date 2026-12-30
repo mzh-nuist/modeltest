@@ -468,6 +468,8 @@ body.published-mode .repair-pair .work-picture {border:0}
 body.published-mode .repair-pair .work-score {min-width:0}
 body.published-mode .repair-pair .work-score strong {font-size:22px}
 body.published-mode .repair-pair-card .work-evidence {padding:4px 16px}
+body.published-mode .repair-format {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 10px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.6}
+body.published-mode .repair-format p {grid-column:1/-1;margin:0;color:var(--muted)}
 body.published-mode .repair-checks {list-style:none;margin:0;padding:0;max-width:25em}
 body.published-mode .repair-checks li {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:16px}
 body.published-mode .repair-method {margin:-6px 0 10px;padding:0}

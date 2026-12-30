@@ -157,8 +157,12 @@ test('controller supports all column routes and old play links show identified w
     const repairs=await repairsReady;
     const cards=repairs.split('data-repair-model=').slice(1);
     assert.equal(cards.length,5);
-    assert.equal(cards.filter(card=>card.includes('>修好了<')).length,2);
-    assert.match(cards.find(card=>card.startsWith('"grok47"')),/SVG 交付合规<strong class="result-label fail">未通过/);
+    assert.equal(cards.filter(card=>card.includes('>修好了<')).length,3);
+    const grokRepair=cards.find(card=>card.startsWith('"grok47"'));
+    assert.match(grokRepair,/>修好了</);
+    assert.match(grokRepair,/返工后<\/strong><span class="work-score"><strong>10<\/strong> \/ 10/);
+    assert.match(grokRepair,/只输出 SVG<\/span>\s*<strong class="result-label fail">未通过/);
+    assert.match(grokRepair,/按原合并规则会扣到 5 分/);
   }finally{globalThis.fetch=saved.fetch;globalThis.location=saved.location;globalThis.localStorage=saved.storage;}
 });
 

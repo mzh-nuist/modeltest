@@ -6,7 +6,7 @@ import {validatePlayfulSeason,seasonPage,bindSeason} from './playful-season.js?v
 import {studioModelPage,studioComparePage,bindAnswerNavigation} from './studio-pages.js?v=20261230-ui2';
 import {siteNotesPage} from './site-notes.js?v=20261127-links1';
 import {modelBadge} from './model-identity.js?v=20261230-high1';
-import {studioHome,studioArchive,studioWorks,studioRepairs} from './studio-home.js?v=20261230-repair1';
+import {studioHome,studioArchive,studioWorks,studioRepairs} from './studio-home.js?v=20261230-repair2';
 import {createCodexComparison,loadComparisonBatches} from './codex-comparison.js?v=20261230-high1';
 import {publishCodexMain,publishCodexShort} from './codex-publication.js?v=20261125-effort1';
 import {createChristmasChallenge,projectAgentTasks} from './christmas-challenge.js?v=20261230-high1';
@@ -229,7 +229,7 @@ export function createPublishedDailyController({main,rerender}){
   }
   let repairRun, repairLoading;
   function renderRepairs() {
-    repairLoading ??= fetchText('pelican-repair-high.json').then(text=>{
+    repairLoading ??= fetchText('pelican-repair-high.json?v=20261230-repair2').then(text=>{
       const run=JSON.parse(text);
       if(run.taskId!=='visual'||run.effort!=='high'||typeof run.prompt!=='string'||!Array.isArray(run.records))throw Error('返工数据格式不符');
       repairRun=run;

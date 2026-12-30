@@ -271,15 +271,15 @@ function editCard({model,item,outputs},task,changes,historicalEdit){
     <details class="work-evidence"><summary>判分依据</summary><p>${e(item.weightedNote||item.reason)}</p></details>
   </article>`;
 }
-const repairCriteria=['双脚踩踏板','身体坐在车座上','翅膀扶车把','两个车轮连车架','SVG 交付合规'];
+const drawingCriteria=['双脚踩踏板','身体坐在车座上','翅膀扶车把','两个车轮连车架'];
 function repairPair(entry,record){
   const {model,task,item,score}=entry;
   if(record?.before!==item.measurement.output)return artCard(entry,{issue:true});
-  const {after,checks,note,harness,route}=record;
+  const {after,drawingChecks,outputFormat,note,harness,route}=record;
   const svg=extractDrawing(after).svg;
   const safe=previewableCheckupSVG(svg);
-  const scored=Array.isArray(checks)&&checks.length===repairCriteria.length&&checks.every(value=>typeof value==='boolean');
-  const result=scored?(safe&&record.structure?(checks.every(Boolean)?10:5):0):null;
+  const scored=Array.isArray(drawingChecks)&&drawingChecks.length===drawingCriteria.length&&drawingChecks.every(value=>typeof value==='boolean');
+  const result=scored?(safe&&record.structure?(drawingChecks.every(Boolean)?10:5):0):null;
   const label=result===null?'未取得完整答卷':result===10?'修好了':result>score?'有改善':result===score?'仍有问题':'分数下降';
   const caption=sceneCaptions.find(([fragment])=>(item.weightedNote||item.reason).includes(fragment))?.[1];
   const original=url('works/visual/'+model.id);
@@ -297,10 +297,15 @@ function repairPair(entry,record){
         <p>${e(note)}</p>
       </figure>
     </div>
+    ${typeof outputFormat?.passed==='boolean'?`<div class="repair-format">
+      <span>返工输出格式 · 只输出 SVG</span>
+      <strong class="result-label ${outputFormat.passed?'pass':'fail'}">${outputFormat.passed?'通过':'未通过'}</strong>
+      ${outputFormat.note?`<p>${e(outputFormat.note)}</p>`:''}
+    </div>`:''}
     <details class="work-evidence">
       <summary>判分与返工原答</summary>
       <p>${e(route)} · 接入记录 ${e(record.reportedModel)}</p>
-      ${scored?`<ul class="repair-checks">${repairCriteria.map((name,i)=>`<li>${name}<strong class="result-label ${checks[i]?'pass':'fail'}">${checks[i]?'通过':'未通过'}</strong></li>`).join('')}</ul>`:''}
+      ${scored?`<ul class="repair-checks" aria-label="绘画修复检查">${drawingCriteria.map((name,i)=>`<li>${name}<strong class="result-label ${drawingChecks[i]?'pass':'fail'}">${drawingChecks[i]?'通过':'未通过'}</strong></li>`).join('')}</ul>`:''}
       ${after?originalText(after):''}
       ${link('works/visual/'+model.id,'查看第一轮原答')}
     </details>
@@ -328,7 +333,8 @@ export function studioRepairs(data,book,bank,{history,repairRun,repairUnavailabl
       ${repairRun?`<details class="work-evidence repair-method"><summary>返工题目与评分标准</summary>
         <p>每款模型收到相同的返工指令，并带上原题和它自己的初稿。返工单独计分。</p>
         <p>${e(repairRun.prompt)}</p>
-        <p>10 分须交付合规 SVG，四处连接都正确。安全可预览且主要结构成立，但连接或格式仍有问题，得 5 分。无法预览或主要结构不成立，得 0 分。</p></details>`:''}
+        <p>绘画修复按画面判分。四处连接都正确得 10 分，主要结构成立但连接仍有问题得 5 分，无法安全预览或主要结构不成立得 0 分。</p>
+        <p>输出格式单独标记。只交付一份符合题目要求的 SVG 才通过。附带说明或代码围栏，按原合并规则会扣分。</p></details>`:''}
       ${issues.length?repairRun?`<div class="repair-pairs">${issues.map(entry=>repairPair(entry,records.get(entry.model.id))).join('')}</div>`
         :`<p class="repair-status">${repairUnavailable?'返工答卷暂时未能读取':'以下原画尚无返工答卷'}</p>
         <div class="work-grid">${issues.map((entry,i)=>artCard(entry,{issue:true,eager:i<3})).join('')}</div>`
