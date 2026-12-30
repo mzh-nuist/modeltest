@@ -896,7 +896,7 @@
       "harness": "Antigravity CLI",
       "frontend": {
         "status": "未完成",
-        "note": "本轮没有可发布的完整作品。"
+        "note": "Antigravity 的第三方模型额度达到上限。已交付页面和样式，动画脚本未完成，本题待测。"
       },
       "backend": {
         "score": 100,
