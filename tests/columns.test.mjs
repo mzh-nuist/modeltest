@@ -155,11 +155,16 @@ test('controller supports all column routes and old play links show identified w
     globalThis.location.hash='#checkup/repairs';
     assert.match(controller.render(['repairs']),/正在读取鹈鹕返工答卷/);
     const repairs=await repairsReady;
+    const summary=repairs.match(/<table>([\s\S]*?)<\/table>/)[1];
+    const summaryOrder=[...summary.matchAll(/data-repair-jump="repair-model-([^"]+)"/g)].map(match=>match[1]);
+    assert.deepEqual(summaryOrder,['gpt6-luna','mistral-large4','grok47','kimi-k3','glm53-flash']);
+    assert.match(summary,/data-repair-jump="repair-model-grok47"[^]*?<strong>10<\/strong><\/td>[^]*?>修对了<[^]*?>未通过</);
+    for(const modelId of summaryOrder)assert.ok(repairs.includes(`id="repair-model-${modelId}" tabindex="-1"`));
     const cards=repairs.split('data-repair-model=').slice(1);
     assert.equal(cards.length,5);
-    assert.equal(cards.filter(card=>card.includes('>修好了<')).length,3);
+    assert.equal(cards.filter(card=>card.includes('>修对了<')).length,3);
     const grokRepair=cards.find(card=>card.startsWith('"grok47"'));
-    assert.match(grokRepair,/>修好了</);
+    assert.match(grokRepair,/>修对了</);
     assert.match(grokRepair,/返工后<\/strong><span class="work-score"><strong>10<\/strong> \/ 10/);
     assert.match(grokRepair,/只输出 SVG<\/span>\s*<strong class="result-label fail">未通过/);
     assert.match(grokRepair,/按原合并规则会扣到 5 分/);

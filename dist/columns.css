@@ -457,6 +457,27 @@ body.published-mode .edit-pair>div+div mark {background:color-mix(in srgb,var(--
 }
 
 /* Pelican repair evidence keeps the images together at phone widths. */
+body.published-mode .repair-summary {margin-top:clamp(16px,2vw,28px);border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+body.published-mode .repair-summary>header {display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:16px 20px}
+body.published-mode .repair-summary h2 {margin:0;font-size:clamp(20px,2vw,25px);font-weight:650;line-height:1.4}
+body.published-mode .repair-summary>header>span {color:var(--muted);font-size:15px;white-space:nowrap}
+body.published-mode .repair-summary>header strong {color:var(--pass);font-weight:650;font-variant-numeric:tabular-nums}
+body.published-mode .repair-summary table {width:100%;table-layout:auto;border-collapse:collapse;margin:0}
+body.published-mode .repair-summary :is(th,td) {padding:7px 16px;border:0;border-top:1px solid var(--line);vertical-align:middle;text-align:center}
+body.published-mode .repair-summary thead th {background:var(--paper);color:var(--muted);font-size:15px;font-weight:550;white-space:nowrap}
+body.published-mode .repair-summary thead small {font-size:14px;font-weight:400;margin-left:6px}
+body.published-mode .repair-summary :is(th,td):first-child {width:45%;text-align:left}
+body.published-mode .repair-summary tbody tr:is(:hover,:focus-within) {background:var(--soft)}
+body.published-mode .repair-summary tbody th {padding-block:0}
+body.published-mode .repair-summary th button {display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;font-weight:600;text-align:left}
+body.published-mode .repair-summary th button:is(:hover,:focus-visible) {color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+body.published-mode .repair-summary button>.ui-icon {width:15px;height:15px;flex:none;color:var(--accent)}
+body.published-mode .repair-summary button>.model-badge {width:26px;height:26px;flex:0 0 26px}
+body.published-mode .repair-summary button>.model-badge img {width:19px;height:19px}
+body.published-mode .repair-summary-score {white-space:nowrap;font-size:16px;font-variant-numeric:tabular-nums}
+body.published-mode .repair-summary-score span {color:var(--muted);margin-right:6px}
+body.published-mode .repair-pair-card {scroll-margin-top:20px}
+body.published-mode .repair-pair-card:focus {outline:2px solid var(--accent);outline-offset:3px}
 body.published-mode .repair-pairs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 body.published-mode .repair-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-block:1px solid var(--line)}
 body.published-mode .repair-pair figure {display:flex;flex-direction:column;min-width:0;margin:0}
@@ -479,7 +500,29 @@ body.published-mode .repair-image-missing {display:grid;place-items:center;aspec
   body.published-mode .repair-pairs {grid-template-columns:1fr}
 }
 @media(max-width:600px){
+  body.published-mode .repair-summary>header {padding:12px 10px}
+  body.published-mode .repair-summary :is(th,td) {padding-inline:4px}
+  body.published-mode .repair-summary :is(th,td):first-child {width:39%;padding-left:9px}
+  body.published-mode .repair-summary thead th {font-size:14px;line-height:1.35}
+  body.published-mode .repair-summary thead small {display:block;margin-left:0}
+  body.published-mode .repair-summary th button {font-size:14px;line-height:1.35;gap:4px}
+  body.published-mode .repair-summary button>.model-badge {display:none}
+  body.published-mode .repair-summary button>.ui-icon {width:13px;height:13px}
+  body.published-mode .repair-summary-score {font-size:15px}
+  body.published-mode .repair-summary-score span {margin-right:3px}
+  body.published-mode .repair-summary .result-label {padding:3px 4px}
   body.published-mode .repair-pair figcaption {padding:8px;font-size:15px}
   body.published-mode .repair-pair .work-score strong {font-size:19px}
   body.published-mode .repair-pair figure p {margin:8px 9px 12px}
+}
+@media(max-width:370px){
+  body.published-mode .repair-summary table {table-layout:fixed}
+  body.published-mode .repair-summary thead th:nth-child(1) {width:33%}
+  body.published-mode .repair-summary thead th:nth-child(2) {width:20%}
+  body.published-mode .repair-summary thead th:nth-child(3) {width:24%}
+  body.published-mode .repair-summary thead th:nth-child(4) {width:23%}
+  body.published-mode .repair-summary :is(th,td) {padding-inline:2px}
+  body.published-mode .repair-summary :is(th,td):first-child {padding-left:7px}
+  body.published-mode .repair-summary th button>span {overflow-wrap:anywhere;white-space:normal}
+  body.published-mode .repair-summary button>.ui-icon {width:11px;height:11px}
 }

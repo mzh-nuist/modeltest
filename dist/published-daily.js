@@ -6,7 +6,7 @@ import {validatePlayfulSeason,seasonPage,bindSeason} from './playful-season.js?v
 import {studioModelPage,studioComparePage,bindAnswerNavigation} from './studio-pages.js?v=20261230-ui2';
 import {siteNotesPage} from './site-notes.js?v=20261127-links1';
 import {modelBadge} from './model-identity.js?v=20261230-high1';
-import {studioHome,studioArchive,studioWorks,studioRepairs} from './studio-home.js?v=20261230-repair2';
+import {studioHome,studioArchive,studioWorks,studioRepairs} from './studio-home.js?v=20261230-repair3';
 import {createCodexComparison,loadComparisonBatches} from './codex-comparison.js?v=20261230-high1';
 import {publishCodexMain,publishCodexShort} from './codex-publication.js?v=20261125-effort1';
 import {createChristmasChallenge,projectAgentTasks} from './christmas-challenge.js?v=20261230-high1';
