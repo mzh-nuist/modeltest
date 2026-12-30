@@ -2,7 +2,7 @@ import {answerEffort,effortBadge} from './thinking-effort.js?v=20261125-effort1'
 import {modelBadge} from './model-identity.js?v=20261230-high1';
 import {previewableCheckupSVG} from './checkup-data.js?v=20261101-short1';
 import {checkupSVG} from './checkup-view.js?v=20261101-short1';
-import {weightedGrade,weightedSummary,formatPoints,taskName} from './weighted-score.js?v=20261230-high1';
+import {weightedGrade,weightedSummary,formatPoints,taskName} from './weighted-score.js?v=20261230-ui2';
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // A declaration belongs to an XML document. Strip it for the format check
 // only. Preview still uses just the SVG element and the existing allowlist.

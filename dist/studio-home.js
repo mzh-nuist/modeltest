@@ -1,6 +1,6 @@
 import {answerEffort,effortBadge} from './thinking-effort.js?v=20261125-effort1';
 import {arrowUpRight,arrowRight} from './ui-icons.js?v=20261101-short1';
-import {weightedSummary,scoreParts,scorePartsLabel,points,formatPoints,siteStars} from './weighted-score.js?v=20261230-high1';
+import {weightedSummary,scoreParts,scorePartsLabel,scoreBar,points,formatPoints,siteStars} from './weighted-score.js?v=20261230-ui2';
 import {extractDrawing} from './completed-suite.js?v=20261230-high1';
 import {previewableCheckupSVG} from './checkup-data.js?v=20261101-short1';
 import {modelBadge} from './model-identity.js?v=20261230-high1';
@@ -75,13 +75,6 @@ function pendingModels(data,book){
       ${taskStatus?`<span class="pending-agent-scores">${taskStatus}</span><span class="pending-model-note">已评 ${score.graded} / ${book.tasks.length} 题${note?' · 待补或复核 '+e(note):''}</span>`:`<span class="pending-model-note">${e(note)}</span>`}
       <span class="pending-open">${book.agentTasks?'看答卷':model.report.runs.some(run=>run.status!=='not_run')?'待复核':'待测'} ${arrowRight}</span></a>`;
   }).join('')}</div></section>`;
-}
-function scoreBar(book,row,total){
-  const parts=scoreParts(book,row);
-  const regular=parts?.regular??total;
-  const receipt=parts?.receipt??0;
-  return '<span class="result-bar" aria-hidden="true"><span style="--points:'+regular+'%"></span>'
-    +(receipt?'<span class="result-bar-receipt" style="--points:'+receipt+'%"></span>':'')+'</span>';
 }
 function resultLegend(onBoard=false){
   return '<div class="result-legend'+(onBoard?' result-legend-board':'')+'"><span>常规七题</span><span>账单整活</span></div>';

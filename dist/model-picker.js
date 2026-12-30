@@ -21,7 +21,7 @@ export function bindModelPickers(main,{getModels,onPick}){
     const box=summary.getBoundingClientRect(),gap=8,edge=12;
     const below=innerHeight-box.bottom-gap-edge,above=box.top-gap-edge;
     const up=below<280&&above>below,space=up?above:below;
-    const width=Math.min(box.width,innerWidth-edge*2);
+    const width=Math.min(Math.max(280,box.width),innerWidth-edge*2);
     Object.assign(menu.style,{width:width+'px',left:Math.max(edge,Math.min(box.left,innerWidth-width-edge))+'px',maxHeight:Math.max(60,Math.min(320,space))+'px',top:up?'auto':box.bottom+gap+'px',bottom:up?innerHeight-box.top+gap+'px':'auto'});
   };
   main.addEventListener('toggle',ev=>{const p=ev.target;if(p.matches?.('[data-model-picker]')&&p.open){close(p);position(p);}},true);

@@ -220,12 +220,18 @@ body.published-mode .answer-pane>.effort-label {margin-block:4px 10px}
 body.published-mode .score-parts {display:flex;align-items:baseline;gap:6px 18px;flex-wrap:wrap;color:var(--muted);font-size:15px;line-height:1.65;font-variant-numeric:tabular-nums}
 body.published-mode .score-parts span {white-space:nowrap}
 body.published-mode .score-parts b {font-weight:600;color:var(--ink)}
-body.published-mode .model-intro .score-parts,body.published-mode .compare-model-summary .score-parts {margin-top:14px}
 body.published-mode .column-model-card .score-parts {display:grid;gap:2px}
 body.published-mode .column-model-card .score-parts span {display:flex;justify-content:space-between}
 body.published-mode .column-page .studio-score-table .regular-col {font-weight:600;background:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
 body.published-mode .column-page .studio-score-table td.regular-col {font-size:17px}
 /* Overview, score bars and site search */
+body.published-mode :is(.home-hero,.overview-surface) {
+  border:1px solid var(--line);
+  border-radius:20px;
+  background:
+    radial-gradient(ellipse at 96% 0%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 54%),
+    var(--panel);
+}
 body.published-mode .home-hero {
   display:grid;
   grid-template-columns:minmax(0,1.16fr) minmax(320px,.84fr);
@@ -233,11 +239,6 @@ body.published-mode .home-hero {
   gap:clamp(24px,5vw,74px);
   margin:clamp(12px,2vw,24px) 0 clamp(20px,3vw,36px);
   padding:clamp(20px,3.75vw,56px);
-  border:1px solid var(--line);
-  border-radius:20px;
-  background:
-    radial-gradient(ellipse at 96% 0%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 54%),
-    var(--panel);
 }
 body.published-mode .home-hero .home-intro {padding:0}
 body.published-mode .home-hero .home-intro h1 {font-size:clamp(36px,4.4vw,68px);text-wrap:initial}
@@ -281,7 +282,7 @@ body.published-mode .hero-leaders li a:is(:hover,:focus-visible) {background:var
   overflow:hidden;
   background:var(--line);
 }
-body.published-mode.dark .result-bar,body.published-mode.dark .result-legend {--regular-fill:#889eff;--receipt-fill:#ec9669}
+body.published-mode.dark :is(.result-bar,.result-legend,.model-score-panel,.compare-model-summary) {--regular-fill:#889eff;--receipt-fill:#ec9669}
 .result-bar>span {display:block;width:var(--points);flex:none;background:var(--regular-fill)}
 .result-bar>span.result-bar-receipt {background:var(--receipt-fill)}
 .result-legend {

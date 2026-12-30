@@ -1,7 +1,7 @@
 import {answerEffort,effortBadge} from './thinking-effort.js?v=20261125-effort1';
 import {modelBadge} from './model-identity.js?v=20261230-high1';
 import {completionBody} from './completed-suite.js?v=20261230-high1';
-import {weightedGrade,RECEIPT_REVIEW_RULE} from './weighted-score.js?v=20261230-high1';
+import {weightedGrade,RECEIPT_REVIEW_RULE} from './weighted-score.js?v=20261230-ui2';
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function gradeReceiptAnswer(answer){
   const s=String(answer).normalize('NFKC').trim().replace(/[。.!！\s]/g,'');

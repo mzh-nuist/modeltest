@@ -60,6 +60,11 @@ test('actual picker handlers position above a low trigger and support keyboard a
     const h=pickerHarness(),one=h.pickers[0],two=h.pickers[1];
     one.p.open=true;two.p.open=true;h.events.toggle({target:one.p});
     assert.equal(two.p.open,false);assert.equal(one.menu.style.top,'auto');assert.equal(one.menu.style.bottom,'108px');assert.equal(one.menu.style.left,'592px');
+    one.summary.getBoundingClientRect=()=>({left:220,top:200,bottom:265,width:120});
+    Object.defineProperty(globalThis,'innerWidth',{value:390,configurable:true});
+    h.events.toggle({target:one.p});
+    assert.equal(one.menu.style.width,'280px');
+    assert.equal(one.menu.style.left,'98px');
     let prevented=0;
     h.events.keydown({target:one.summary,key:'ArrowDown',preventDefault:()=>prevented++});assert.equal(h.focused.at(-1),0);
     h.events.keydown({target:one.buttons[0],key:'ArrowUp',preventDefault:()=>prevented++});assert.equal(h.focused.at(-1),4);assert.ok(h.focusOptions.every(x=>x?.preventScroll===true));
@@ -100,6 +105,8 @@ test('controller renders working model disclosures without the former native com
     controller.render(['compare']);await loaded;
     const html=controller.render(['compare']);
     assert.equal((html.match(/class="model-picker"/g)||[]).length,2);
+    assert.equal((html.match(/class="jump-pair-item"/g)||[]).length,16);
+    assert.equal((html.match(/class="result-bar" aria-hidden="true"/g)||[]).length,2);
     const choices = [...html.matchAll(/data-pub-model-choice="[01]" data-model-id="([^"]+)"/g)].map(match => match[1]);
     for (const id of ['gpt62-sol','deepseek-v41-flash','glm54','qwen4-max','claude-sonnet56']) {
       assert.equal(choices.filter(choice => choice === id).length,2,id);

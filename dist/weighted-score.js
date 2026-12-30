@@ -38,6 +38,14 @@ export function scoreParts(suite,row){
   return {regular:regular===null?null:Number(regular.toFixed(4)),regularMax,
     receipt:points(row.items[index].score,receiptMax),receiptMax};
 }
+export function scoreBar(suite,row,total){
+  if (!Number.isFinite(total)) return '';
+  const parts = scoreParts(suite,row);
+  const regular = parts?.regular ?? total;
+  const receipt = parts?.receipt ?? 0;
+  return '<span class="result-bar" aria-hidden="true"><span style="--points:'+regular+'%"></span>'
+    +(receipt?'<span class="result-bar-receipt" style="--points:'+receipt+'%"></span>':'')+'</span>';
+}
 export function scorePartsLabel(suite,row){
   const parts=scoreParts(suite,row);
   if(!parts)return '';
