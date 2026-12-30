@@ -6,7 +6,7 @@ import {validatePlayfulSeason,seasonPage,bindSeason} from './playful-season.js?v
 import {studioModelPage,studioComparePage,bindAnswerNavigation} from './studio-pages.js?v=20261230-checkout1';
 import {siteNotesPage} from './site-notes.js?v=20261127-links1';
 import {modelBadge} from './model-identity.js?v=20261230-high1';
-import {studioHome,studioArchive,studioWorks,studioRepairs} from './studio-home.js?v=20261230-checkout1';
+import {studioHome,studioArchive,studioWorks,studioRepairs} from './studio-home.js?v=20261230-checkout2';
 import {bindRepairViewer} from './repair-viewer.js?v=20261230-repair4';
 import {checkoutPage,projectCheckout} from './checkout.js?v=20261230-checkout1';
 import {createCodexComparison,loadComparisonBatches} from './codex-comparison.js?v=20261230-high1';
@@ -113,7 +113,7 @@ function checkoutMethod(book){
   return header('八题怎么打分？','日常对话 35 分 · 工程作品 30 分 · 视觉表达 20 分 · 算价决策 15 分')+
   `<section class="panel"><div class="panel-body checkup-how">
     <p>前七题沿用已有 High 答卷，按原得分比例换算到新满分。第八题「外卖算价」使用本轮各模型的 High 答卷，逐项自动核算。</p>
-    <p>八题评完才排名，同分并列。待测保留空值。80 分合格，90 分优秀，星级按本站分档显示。</p>
+    <p>八题评完才排名，同分并列。总分先加总再保留一位小数，各分项也独立取一位小数。待测保留空值。80 分合格，90 分优秀，星级按本站分档显示。</p>
     <p><a href="#checkup/checkout">查看外卖算价实测</a> · <a href="#checkup/receipt">账单整活与旧答卷</a> · <a href="data/checkout-v1.json" download>下载本轮公开答卷</a></p>
     <div class="weighted-criteria">${book.tasks.map(task=>`<details><summary><span>${e(task.name)}</span><strong>${task.weight} 分</strong></summary>
       <p>${e(task.title)}</p>${task.id==='checkout'?'<p><a href="#checkup/checkout">查看完整题面、验算结果和逐模型评分</a></p>':
