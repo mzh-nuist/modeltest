@@ -51,12 +51,38 @@ test('repairs distinguishes missing pelican retries from published code repair t
   const {data,book}=load(),html=studioRepairs(data,book,bank);
   assert.equal((html.match(/class="work-card issue-card"/g)||[]).length,2);
   assert.equal((html.match(/class="edit-result"/g)||[]).length,5);
-  assert.equal((html.match(/尚无返工答卷/g)||[]).length,3);
-  assert.match(html,/不属于代码修复/);assert.match(html,/鹈鹕返工待测/);
-  assert.match(html,/href="#checkup\/harness"[^>]*>看已发布的代码修复实测/);
+  assert.equal((html.match(/尚无返工答卷/g)||[]).length,1);
+  assert.match(html,/id="repair-scenes"[^]*尚无返工答卷[^]*id="repair-edits"/);
+  assert.match(html,/href="#checkup\/harness"[^>]*>代码修复实测/);
   assert.doesNotMatch(html,/还没有代码修/);
-  for(const model of data.models)for(const output of model.report.runs[2].outputs)assert.ok(html.includes(escape(output)));
+  assert.equal((html.match(/<mark>周六下午三点<\/mark>/g)||[]).length,5);
+  assert.equal((html.match(/<mark>周日下午四点<\/mark>/g)||[]).length,5);
+  const plain=html.replace(/<\/?mark>/g,'');
+  for(const model of data.models)for(const output of model.report.runs[2].outputs)assert.ok(plain.includes('<p>'+escape(output)+'</p>'));
   assert.doesNotMatch(html,/修复成功率|修好了|返工成功|机器人/);
+});
+
+test('exhibits count only viewable originals and complete edit pairs, keeping historical evidence separate',()=>{
+  const {data,book}=load(),history=structuredClone({data,book});
+  book.models[0].items[7].measurement.status='error';
+  const works=studioWorks(data,book,'visual');
+  assert.match(works,/overview-surface exhibit-head/);
+  assert.deepEqual([...works.matchAll(/<strong>(\d+)<\/strong> 幅/g)].map(m=>m[1]),['9','4','5']);
+  assert.match(works,/href="#checkup\/works\/visual" aria-current="page"/);
+  assert.equal((works.match(/class="work-card"/g)||[]).length,5);
+  const detail=studioWorks(data,book,'visual',data.models[0].id);
+  for(const model of [data.models[1],data.models.at(-1)])assert.ok(detail.includes('href="#checkup/works/visual/'+model.id+'"'));
+  history.data.models[0].report.runs[2].outputs.pop();
+  history.data.models[1].name='Retired & archived';
+  book.models[0].items[5].score=1;
+  const repairs=studioRepairs(data,book,bank,{history});
+  assert.match(repairs,/data-repair-jump="repair-scenes">[^]*?<strong>3<\/strong> 幅/);
+  assert.match(repairs,/data-repair-jump="repair-edits">[^]*?<strong>4<\/strong> 组/);
+  const archive=repairs.split('id="repair-edits"')[1];
+  assert.match(archive,/历史题目 · 不计入当前榜单/);
+  assert.match(archive,/Retired &amp; archived/);
+  assert.doesNotMatch(archive,/#checkup\/model\//);
+  assert.equal((archive.match(/class="edit-result"/g)||[]).length,4);
 });
 
 test('controller supports all column routes and old play links show identified works',async()=>{

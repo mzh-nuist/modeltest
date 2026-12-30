@@ -11,7 +11,7 @@ const shortNames=['理解需求','推理纠错','定点改字','多轮记忆','�
 const titles=['洗车店只有 50 米，要开车吗？','9:40 出门，35 分钟后是 10:05？','只改时间，其他字一字不动','聊了几轮，还记得出游条件吗？','会议没说的，能不能不乱补？','鹈鹕骑车，脚和踏板要接对','辣椒炒肉，到底有几份？','在非洲草原上，画一只奔跑的斑马'];
 const taskLabel=(task,i)=>task.agentKey?task.name:shortNames[i];
 const taskHref=task=>task.destination||url(task.id);
-const artTasks={zebra:{name:'斑马奔跑',title:'草原上，谁的斑马跑起来了？',prompt:'画一只在非洲稀树草原上奔跑的斑马。'},visual:{name:'鹈鹕骑车',title:'会画鸟，也要会骑车。',prompt:'画鹈鹕骑自行车：脚踩踏板、翅膀扶把、坐在车座上。'}};
+const artTasks={zebra:{name:'斑马奔跑',prompt:'画一只在非洲稀树草原上奔跑的斑马。'},visual:{name:'鹈鹕骑车',prompt:'画鹈鹕骑自行车：脚踩踏板、翅膀扶把、坐在车座上。'}};
 const link=(route,label)=>`<a class="column-link" href="${url(route)}">${label} ${arrowRight}</a>`;
 const christmasLink=()=>link('agent-challenge','圣诞树与并发缓存');
 const codexLink=()=>link('codex-gpt62','旧版对比 · GPT‑6.2 Sol 对 Astra');
@@ -40,10 +40,55 @@ export function drawingCatalog(data,book){
 function artImage(entry,eager=false){
   return `<img class="work-image" src="data:image/svg+xml;charset=utf-8,${e(encodeURIComponent(entry.svg))}" alt="${e(entry.model.name)}的${e(artTasks[entry.task.id].name)}原作" loading="${eager?'eager':'lazy'}" decoding="async" width="800" height="600">`;
 }
-function artCard(entry,{eager=false,issue=false,detail=false,compact=false}={}){
+function exhibitHead(title,action,navLabel,controls){
+  return `<header class="overview-surface exhibit-head">
+    <div><h1>${title}</h1>${action}</div>
+    <nav aria-label="${navLabel}" class="exhibit-nav">${controls}</nav>
+  </header>`;
+}
+function exhibitNumber(value,unit,label){
+  return `<span><strong>${value}</strong> ${unit}</span><span>${label}</span>`;
+}
+function workScore(score,max){
+  if(score===null)return '<span class="work-score">待评</span>';
+  return `<span class="work-score"><strong>${formatPoints(score)}</strong> / ${max}
+    <span class="result-bar" aria-hidden="true"><span style="--points:${100*score/max}%"></span></span></span>`;
+}
+function workEvidence({item,model},showNote){
+  return `<details class="work-evidence">
+    <summary>${showNote?'判分与原回答':'查看原回答'}</summary>
+    ${showNote?`<p>${e(item.weightedNote||item.reason)}</p>`:''}
+    ${item.measurement.followup?`<p>${e(item.measurement.condition)}</p>`:''}
+    ${originalText(item.measurement.output)}${link('model/'+model.id,'完整答卷')}
+  </details>`;
+}
+// Only attach an editorial caption when its observation still appears in the review.
+const sceneCaptions=[
+  ['车座横穿身体中部','脚踩到了踏板，车座却穿过了肚子。'],
+  ['车座被身体与腿部遮挡','腿和身体挡住了车座，看不清它坐稳了没。'],
+  ['车座完全被身体覆盖','脚和翅膀都对上了，车座却藏得严严实实。'],
+  ['翼端黑杆与车架前端没有清楚相接','翅膀搭着一根黑杆，这根杆连上车了吗？'],
+  ['车座悬空，身体没有坐上去','车座悬着，翅膀也没握住车把。'],
+];
+function artCard(entry,{issue=false,compact=false,eager=false}={}){
   const {model,task,item,score}=entry;
-  const picture=detail?`<div class="work-picture">${artImage(entry,true)}</div>`:`<a class="work-picture" href="${url('works/'+task.id+'/'+model.id)}" aria-label="放大${e(model.name)}的${e(artTasks[task.id].name)}原作">${artImage(entry,eager)}<span class="work-expand">查看原作 ${arrowUpRight}</span></a>`;
-  return `<article class="work-card${issue?' issue-card':''}${compact?' home-work-card':''}"><header>${modelLink(model,effortBadge(answerEffort(item)))}${compact?'':`<span class="result-label ${statusClass(item)}">${e(status(item))}</span>`}</header>${picture}<div class="work-caption"><h3>${compact?e(status(item)):e(artTasks[task.id].name)}</h3><span class="work-score"><strong>${score===null?'待评':formatPoints(score)}</strong> / ${task.weight}</span></div>${issue?`<p class="issue-observation">${e(item.weightedNote||item.reason)}</p><span class="repair-pending">尚无返工答卷</span>`:''}${compact?'':`<details class="work-evidence"><summary>判分与原回答</summary>${item.measurement.followup?`<p>${e(item.measurement.condition)}</p>`:''}<p>${e(item.weightedNote||item.reason)}</p>${originalText(item.measurement.output)}${link('model/'+model.id,'完整答卷')}</details>`}</article>`;
+  const href=url('works/'+task.id+'/'+model.id);
+  const author=modelLink(model,effortBadge(answerEffort(item)));
+  const image=`<a class="work-picture" href="${href}" aria-label="放大${e(model.name)}的${artTasks[task.id].name}原作">
+    ${artImage(entry,eager)}${compact?`<span class="work-expand">查看原作 ${arrowUpRight}</span>`:''}</a>`;
+  if(compact)return `<article class="work-card home-work-card"><header>${author}</header>${image}
+    <div class="work-caption"><h3>${e(status(item))}</h3><span class="work-score"><strong>${score===null?'待评':formatPoints(score)}</strong> / ${task.weight}</span></div></article>`;
+  const review=item.weightedNote||item.reason;
+  const caption=issue&&sceneCaptions.find(([fragment])=>review?.includes(fragment))?.[1];
+  return `<article class="work-card${issue?' issue-card':''}">
+    <header>${author}${workScore(score,task.weight)}</header>
+    ${image}
+    ${issue?`<p class="issue-observation">${e(caption||review)}</p>`:''}
+    <div class="work-actions">
+      <a class="column-link" href="${href}">看大图 ${arrowUpRight}</a>
+      ${workEvidence(entry,!issue||!!caption)}
+    </div>
+  </article>`;
 }
 function rankedModels(data,book){
   return data.models.map(model=>{
@@ -168,21 +213,90 @@ export function studioHome(data,book,{shortHighlights=[],agentRun}={}){
     </section>
   </div>`;
 }
-export function studioWorks(data,book,taskId='',modelId=''){
-  const catalog=drawingCatalog(data,book),valid=Object.hasOwn(artTasks,taskId);
-  if(modelId){
-    const entry=valid?catalog[taskId].find(x=>x.model.id===modelId):null;
-    if(!entry)return `<div class="column-page">${pageHead('整活作品','没有找到这幅作品','请选择已发布的模型原作。')}${link('works','返回全部作品')}</div>`;
-    return `<div class="column-page work-detail">${link('works/'+taskId,'返回'+artTasks[taskId].name)}${pageHead('整活作品 / 模型原作',e(entry.model.name),e(artTasks[taskId].prompt))}${artCard(entry,{detail:true})}${link(taskId,'同题全部答卷')}</div>`;
-  }
-  const selected=valid?[taskId]:Object.keys(artTasks);
-  return `<div class="column-page">${pageHead('02 / 整活作品','模型的脑洞，直接上图。','看斑马和鹈鹕原画，也能播放模型的圣诞树。')}<nav class="column-tabs" aria-label="作品分类">${[['','斑马与鹈鹕'],['zebra','斑马奔跑'],['visual','鹈鹕骑车']].map(([id,name])=>`<a href="${url('works'+(id?'/'+id:''))}" ${id===(valid?taskId:'')?'aria-current="page"':''}>${name}</a>`).join('')}${link('agent-challenge','圣诞树')}</nav>${selected.map((id,i)=>`<section class="column-section work-collection">${sectionHead(String(i+1).padStart(2,'0'),artTasks[id].title,id,'题目与答卷')}<p class="column-note">${e(artTasks[id].prompt)}</p><div class="work-grid">${catalog[id].map(entry=>artCard(entry)).join('')||'<p>这道题暂时没有可展示的原作。</p>'}</div></section>`).join('')}</div>`;
+function workDetail(entries,index){
+  const entry=entries[index],{model,task,item,score}=entry;
+  const adjacent=(offset,label)=>{
+    const next=entries[(index+offset+entries.length)%entries.length];
+    return link('works/'+task.id+'/'+next.model.id,label);
+  };
+  return `<div class="column-page exhibit work-detail">
+    <nav class="work-paging" aria-label="同题原作">${link('works/'+task.id,'返回'+artTasks[task.id].name)}
+      ${entries.length>1?`<div>${adjacent(-1,'上一幅')}<span>${index+1} / ${entries.length}</span>${adjacent(1,'下一幅')}</div>`:''}
+    </nav>
+    <article class="overview-surface work-focus">
+      <div class="work-picture">${artImage(entry,true)}</div>
+      <div class="focus-copy">
+        <h1>${modelBadge(model.id)}${e(model.name)}</h1>
+        ${effortBadge(answerEffort(item))}
+        <p>${e(artTasks[task.id].prompt)}</p>
+        <div class="focus-verdict">${workScore(score,task.weight)}<span class="result-label ${statusClass(item)}">${status(item)}</span></div>
+        <p>${e(item.weightedNote||item.reason)}</p>
+        ${link(task.id,'同题全部答卷')}
+      </div>
+    </article>${workEvidence(entry,false)}
+  </div>`;
 }
-export function studioRepairs(data,book,bank,{historicalEdit=false}={}){
-  const catalog=drawingCatalog(data,book),issues=catalog.visual.filter(x=>x.item.score!==null&&x.item.score<2);
-  const editIndex=book.tasks.findIndex(t=>t.id==='edit'),editTask=bank.tasks.find(t=>t.id==='edit');
-  return `<div class="column-page">${pageHead('03 / 翻车修复','翻车现场，修改前后。','看鹈鹕画错在哪里，也看模型能不能按要求改字。')}<nav class="repair-section-links" aria-label="本页内容"><button type="button" data-repair-jump="repair-scenes">翻车现场 ${arrowRight}</button><button type="button" data-repair-jump="repair-edits">修改前后 ${arrowRight}</button></nav><section class="column-section repair-section" id="repair-scenes" tabindex="-1">${sectionHead('01','翻车现场','works/visual','同题作品')}<p class="column-note">画出来了，连接却没对上。以下原作尚无返工答卷。</p><div class="home-art-grid">${issues.map(entry=>artCard(entry,{issue:true})).join('')||'<p>本批没有已评分的绘画失误记录。</p>'}</div></section><section class="column-section repair-section" id="repair-edits" tabindex="-1">${sectionHead('02','修改前后','edit','完整题目与答卷')}<p class="column-note">${historicalEdit?'历史样例 · 旧版改字题':'只改时间，其他字别动 · 文字修改，不属于代码修复'}</p><div class="edit-brief"><span>修改要求</span><p>${e(editTask.prompts.at(-1))}</p></div><div class="edit-results">${data.models.filter(model=>model.report.runs[editIndex]?.outputs?.every(x=>typeof x==='string'&&x.trim())).map(model=>{
-    const run=model.report.runs[editIndex],item=book.models.find(r=>r.modelId===model.id).items[editIndex];
-    return `<article class="edit-result"><header>${modelLink(model,effortBadge(answerEffort(item)))}<span class="result-label ${statusClass(item)}">${e(status(item))} · ${item.score===null?'待评':formatPoints(points(item.score,book.tasks[editIndex].weight))} / ${book.tasks[editIndex].weight}</span></header><div class="edit-pair"><div><span>修改前 · 模型第一轮回答</span><p>${e(run.outputs[0])}</p></div><div><span>修改后 · 模型第二轮回答</span><p>${e(run.outputs.at(-1))}</p></div></div><details class="work-evidence"><summary>判分依据</summary><p>${e(item.weightedNote||item.reason)}</p>${link('model/'+model.id,'查看完整答卷')}</details></article>`;
-  }).join('')}</div></section><aside class="repair-status"><span class="result-label pending">待实测</span><div><h2>鹈鹕返工待测</h2><p>本栏的鹈鹕原作还没有同一模型的返工答卷。</p>${link('harness','看已发布的代码修复实测')}</div></aside></div>`;
+export function studioWorks(data,book,taskId='',modelId=''){
+  const catalog=drawingCatalog(data,book),active=Object.hasOwn(artTasks,taskId)?taskId:'';
+  if(modelId){
+    const index=active?catalog[active].findIndex(x=>x.model.id===modelId):-1;
+    if(index<0)return `<div class="column-page">${pageHead('整活作品','没有找到这幅作品','请选择已发布的模型原作。')}${link('works','返回全部作品')}</div>`;
+    return workDetail(catalog[active],index);
+  }
+  const ids=Object.keys(artTasks);
+  const filters=['',...ids].map(id=>{
+    const count=id?catalog[id].length:ids.reduce((sum,key)=>sum+catalog[key].length,0);
+    return `<a href="${url(id?'works/'+id:'works')}"${id===active?' aria-current="page"':''}>
+      ${exhibitNumber(count,'幅',id?artTasks[id].name:'全部原画')}</a>`;
+  }).join('');
+  const collections=(active?[active]:ids).map(id=>`
+    <section class="column-section work-collection">
+      ${sectionHead('',artTasks[id].name,id,'题目与答卷')}
+      <div class="work-grid">${catalog[id].map((entry,i)=>artCard(entry,{eager:i<3&&id===(active||ids[0])})).join('')||'<p>这道题暂时没有可展示的原作。</p>'}</div>
+    </section>`).join('');
+  return `<div class="column-page exhibit">${exhibitHead('整活作品',link('agent-challenge','圣诞树配乐'),'作品分类',filters)}${collections}</div>`;
+}
+
+function editCard({model,item,outputs},task,changes,historicalEdit){
+  const author=historicalEdit
+    ?`<span class="column-model">${modelBadge(model.id)}<span>${e(model.name)}${effortBadge(answerEffort(item))}</span></span>`
+    :modelLink(model,effortBadge(answerEffort(item)));
+  const highlight=(text,phrase)=>phrase?e(text).replace(e(phrase),match=>'<mark>'+match+'</mark>'):e(text);
+  return `<article class="edit-result">
+    <header>${author}${workScore(points(item.score,task.weight),task.weight)}</header>
+    <div class="edit-pair">
+      <div><span>修改前 · 第一轮</span><p>${highlight(outputs[0],changes[0])}</p></div>
+      <div><span>修改后 · 第二轮</span><p>${highlight(outputs[1],changes[1])}</p></div>
+    </div>
+    <details class="work-evidence"><summary>判分依据</summary><p>${e(item.weightedNote||item.reason)}</p></details>
+  </article>`;
+}
+export function studioRepairs(data,book,bank,{history}={}){
+  const issues=drawingCatalog(data,book).visual.filter(x=>x.item.score!==null&&x.item.score<2);
+  // The edit task was retired. Its two turns must stay paired with the original model version.
+  const source=history||{data,book};
+  const index=source.book.tasks.findIndex(t=>t.id==='edit');
+  const edits=source.data.models.flatMap(model=>{
+    const outputs=model.report.runs[index]?.outputs;
+    const item=source.book.models.find(row=>row.modelId===model.id)?.items[index];
+    return item&&outputs?.length===2&&outputs.every(x=>typeof x==='string'&&x.trim())?[{model,item,outputs}]:[];
+  });
+  const prompt=bank.tasks.find(t=>t.id==='edit').prompts.at(-1);
+  const changes=[...prompt.matchAll(/“([^”]+)”/g)].map(match=>match[1]);
+  const jump=(id,count,unit,label)=>`<button type="button" data-repair-jump="repair-${id}">${exhibitNumber(count,unit,label)}${arrowRight}</button>`;
+  const controls=jump('scenes',issues.length,'幅','鹈鹕翻车')+jump('edits',edits.length,'组','改字前后');
+  return `<div class="column-page exhibit">
+    ${exhibitHead('翻车修复',link('harness','代码修复实测'),'本页内容',controls)}
+    <section class="column-section repair-section" id="repair-scenes" tabindex="-1">
+      ${sectionHead('','鹈鹕骑车','works/visual','同题作品')}
+      ${issues.length?`<p class="repair-status">以下原画尚无返工答卷</p>
+        <div class="work-grid">${issues.map((entry,i)=>artCard(entry,{issue:true,eager:i<3})).join('')}</div>`
+        :'<p>本批没有已评分的绘画失误记录。</p>'}
+    </section>
+    <section class="column-section repair-section" id="repair-edits" tabindex="-1">
+      ${sectionHead('','改字前后','edit','题目与答卷')}
+      <div class="edit-brief">${history?'<span>历史题目 · 不计入当前榜单</span>':''}<p>${e(prompt)}</p></div>
+      <div class="edit-results">${edits.map(edit=>editCard(edit,source.book.tasks[index],changes,!!history)).join('')||'<p>暂无完整的两轮答卷。</p>'}</div>
+    </section>
+  </div>`;
 }
