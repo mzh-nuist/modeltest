@@ -648,8 +648,12 @@
       "harness": "Qwen Code · GOAT",
       "effort": "high",
       "frontend": {
-        "status": "未完成",
-        "note": "收到限流提示时文件尚未写完，暂不计分。"
+        "score": 93,
+        "music": 42,
+        "visual": 36,
+        "utility": 15,
+        "work": "qwen4",
+        "comment": "重拍推动枝层摆动，铃声逐颗点亮彩灯。快段换成紫色天空，尾段出现祝福。手机端画面可完整浏览，树在屏内占比偏小。"
       },
       "backend": {
         "score": 100,

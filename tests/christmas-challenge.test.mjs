@@ -99,6 +99,7 @@ test('GOAT results retain verified model identities and original specialized sco
   assert.equal(row('glm53-flash').harness,'ZCode · GOAT');
   assert.deepEqual([row('glm53-flash').frontend.score,row('glm53-flash').backend.score],[93,100]);
   assert.deepEqual([row('claude-sonnet56').frontend.score,row('claude-sonnet56').backend.score],[99,100]);
+  assert.deepEqual([row('qwen4-max').frontend.score,row('qwen4-max').backend.score],[93,100]);
   assert.equal(row('deepseek-v41-flash').frontend.score,97);
   assert.match(row('deepseek-v41-flash').backend.note,/通过独立脚本复核/);
   assert.equal(row('deepseek-v41-flash').backend.score,100);

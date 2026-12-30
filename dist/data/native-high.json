@@ -212,7 +212,24 @@
       "harness": "Qwen Code",
       "family": "Qwen",
       "effort": "high",
-      "short": {},
+      "short": {
+        "office-1": {
+          "prompt": "把两位老板都推进工位。只能推，不能拉；每步上下左右一格，不能穿墙或同时推两人。\n#墙，-空地，P是你，B是老板，.是工位。\n12步内完成，只输出UDLR动作串（上、下、左、右）。\n#######\n#..---#\n#-BB--#\n#--P--#\n#######",
+          "output": "ULDLURRRUL"
+        },
+        "office-2": {
+          "prompt": "把两位老板都推进工位。只能推，不能拉；每步上下左右一格，不能穿墙或同时推两人。\n#墙，-空地，P是你，B是老板，.是工位。\n18步内完成，只输出UDLR动作串（上、下、左、右）。\n#######\n#--.--#\n#-B-B-#\n#--#--#\n#-.P--#\n#######",
+          "output": "RUURULDDDLLLUUURDD"
+        },
+        "gears-1": {
+          "prompt": "A驱动五个固定轴齿轮，啮合关系为AB、BC、CD、DE、EA、BD，每对必须反向。\n只检查转向，不考虑速比与安装距离。\n原机构能全部转动吗？最少断开哪些啮合，才能让A仍驱动全部？\n只输出JSON：can为原机构能否转动（布尔），cut为断开的啮合对数组。",
+          "output": "{\"can\": false, \"cut\": [\"BC\"]}"
+        },
+        "gears-2": {
+          "prompt": "A驱动五个固定轴齿轮，啮合关系为AB、CD、DE、EA、BD，每对必须反向。\n只检查转向，不考虑速比与安装距离。\n原机构能全部转动吗？最少断开哪些啮合，才能让A仍驱动全部？\n只输出JSON：can为原机构能否转动（布尔），cut为断开的啮合对数组。",
+          "output": "{\"can\": true, \"cut\": []}"
+        }
+      },
       "note": "Qwen Code 接入，转发到 GOAT 时显式设置 reasoning_effort=high。",
       "main": {
         "purpose": {
