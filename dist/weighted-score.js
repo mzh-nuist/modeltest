@@ -1,9 +1,10 @@
 import {modelBadge,modelIdentity} from './model-identity.js?v=20261230-high1';
 import {personalStars} from './daily-score.js?v=20261101-short1';
+import {CHECKOUT_GROUPS} from './checkout.js?v=20261230-checkout1';
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const RECEIPT_REVIEW_RULE="复核按回答的主要结论判分：主要结论为1份得20分，为2份或其他错误数量得0分；附带条件或其他可能性不单独决定分数。没有可识别的主要结论时才待复核。";
 export const points=(raw,weight)=>raw===null?null:Number((raw*weight/2).toFixed(4));
-export const formatPoints=n=>Number.isInteger(n)?String(n):n.toFixed(1);
+export const formatPoints=n=>String(Math.round(n*10+1e-9)/10);
 const compactTaskName=t=>({purpose:'理解需求',reasoning:'推理纠错',edit:'定点改字',memory:'多轮记忆',honesty:'不乱编',visual:'画图连接',receipt:'账单整活',zebra:'斑马绘画'}[t.id]||taskName(t));
 export const taskName=t=>t.id==='receipt'?'账单整活题':t.name;
 export function validateWeightedSuite(suite,data,legacy,bank){
@@ -17,7 +18,7 @@ export function validateWeightedSuite(suite,data,legacy,bank){
 export function weightedSummary(suite,row){
   let earned=0,evaluated=0,passed=0,graded=0;
   row.items.forEach((x,i)=>{if(x.score!==null){earned+=points(x.score,suite.tasks[i].weight);evaluated+=suite.tasks[i].weight;graded++;if(x.score===2)passed++;}});
-  earned=Number(earned.toFixed(4));
+  earned=suite.checkoutEdition?Math.round(earned*10+1e-9)/10:Number(earned.toFixed(4));
   const remaining=100-evaluated,complete=graded===suite.tasks.length&&row.selectionFinal!==false;
   return {earned,evaluated,remaining,graded,passed,complete,qualified:complete&&earned>=suite.passingScore,finalScore:complete?earned:null,grade:!complete?'待测完':earned>=90?'优秀':earned>=80?'合格':earned>=60?'需改进':'未合格',pendingReview:row.items.some(x=>x.score===null&&x.measurement?.status==='success'),possibleMax:row.selectionFinal===false&&!suite.highOnly?100:earned+remaining};
 }
@@ -40,6 +41,8 @@ export function scoreParts(suite,row){
 }
 export function scoreBar(suite,row,total){
   if (!Number.isFinite(total)) return '';
+  if(suite.checkoutEdition)return '<span class="result-bar grouped-result" aria-hidden="true">'+
+    scoreGroups(suite,row).map(({id,earned})=>`<span class="bar-${id}" style="--points:${earned??0}%"></span>`).join('')+'</span>';
   const parts = scoreParts(suite,row);
   const regular = parts?.regular ?? total;
   const receipt = parts?.receipt ?? 0;
@@ -47,10 +50,20 @@ export function scoreBar(suite,row,total){
     +(receipt?'<span class="result-bar-receipt" style="--points:'+receipt+'%"></span>':'')+'</span>';
 }
 export function scorePartsLabel(suite,row){
+  if(suite.checkoutEdition)return '<span class="score-parts grouped-score-parts">'+scoreGroups(suite,row).map(({id,label,max,earned})=>
+    `<span class="bar-${id}">${label} <b>${earned===null?'待测':formatPoints(earned)+' / '+max}</b></span>`).join('')+'</span>';
   const parts=scoreParts(suite,row);
   if(!parts)return '';
   const part=(label,score,max)=>`<span>${label} <b>${score===null?'待评':formatPoints(score)+' / '+max}</b></span>`;
   return `<span class="score-parts">${part('常规七题',parts.regular,parts.regularMax)}${part('账单整活',parts.receipt,parts.receiptMax)}</span>`;
+}
+function scoreGroups(suite,row){
+  return CHECKOUT_GROUPS.map(({id,label,weights})=>{
+    const entries=suite.tasks.flatMap((task,i)=>Object.hasOwn(weights,task.id)?[{task,item:row.items[i]}]:[]);
+    const max=entries.reduce((n,{task})=>n+task.weight,0);
+    const earned=entries.some(({item})=>item.score===null)?null:entries.reduce((n,{task,item})=>n+points(item.score,task.weight),0);
+    return {id,label,max,earned};
+  });
 }
 export function siteRating(suite,row){
   const score=weightedSummary(suite,row).finalScore;

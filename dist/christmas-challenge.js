@@ -127,7 +127,7 @@ export function renderChristmasChallenge(data, selected, modelId) {
   return `<div class="column-page studio-home christmas-challenge"><header class="column-heading">
     <a class="column-link" href="#checkup/results">← 八题实测榜</a>
     <h1>${selected==='cache'?'并发缓存':`一段配乐，${pieces.length} 棵圣诞树`}</h1>
-    <p>这里展示原始百分制成绩，两题各折算为 10 分计入八题实测榜。</p></header>
+    <p>这里展示原始百分制成绩，两题各折算为 15 分计入当前八题实测榜。</p></header>
     ${selected==='cache'?'':`<section class="column-section"><div class="column-section-head"><h2>圣诞树跟着音乐跳舞</h2></div>
     <div class="christmas-works">${pieces.slice().sort((a,b) => b.frontend.score-a.frontend.score).map(cover).join('')}</div>
     <details class="column-disclosure"><summary>前端题面与计分</summary><p class="christmas-prompt">${escape(data.frontendPrompt)}</p></details></section>`}

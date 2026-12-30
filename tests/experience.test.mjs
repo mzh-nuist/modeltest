@@ -106,7 +106,7 @@ test('controller renders working model disclosures without the former native com
     const html=controller.render(['compare']);
     assert.equal((html.match(/class="model-picker"/g)||[]).length,2);
     assert.equal((html.match(/class="jump-pair-item"/g)||[]).length,16);
-    assert.equal((html.match(/class="result-bar" aria-hidden="true"/g)||[]).length,2);
+    assert.equal((html.match(/class="result-bar grouped-result" aria-hidden="true"/g)||[]).length,2);
     const choices = [...html.matchAll(/data-pub-model-choice="[01]" data-model-id="([^"]+)"/g)].map(match => match[1]);
     for (const id of ['gpt62-sol','deepseek-v41-flash','glm54','qwen4-max','claude-sonnet56']) {
       assert.equal(choices.filter(choice => choice === id).length,2,id);

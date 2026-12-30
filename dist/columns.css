@@ -283,6 +283,24 @@ body.published-mode.dark :is(.result-bar,.result-legend,.model-score-panel,.comp
 .result-legend>span+span::before {background:var(--receipt-fill)}
 .studio-score-table .total-col .result-bar {min-width:44px;max-width:68px;margin-inline:auto}
 .result-legend-board {margin:0 0 12px}
+body.published-mode {--chart-daily:#4163d2;--chart-engineering:#007c74;--chart-drawing:#9758ab;--chart-decision:#bd672f}
+body.published-mode.dark {--chart-daily:#9aaeFF;--chart-engineering:#53c7b8;--chart-drawing:#cb9cde;--chart-decision:#ef9e6e}
+.bar-daily {--group-color:var(--chart-daily)}
+.bar-engineering {--group-color:var(--chart-engineering)}
+.bar-drawing {--group-color:var(--chart-drawing)}
+.bar-decision {--group-color:var(--chart-decision)}
+.grouped-result>span,.result-legend.grouped-legend>span::before {background:var(--group-color)}
+body.published-mode .studio-pages .score-parts.grouped-score-parts>span::before {background:var(--group-color)}
+body.published-mode .exhibit-extra {margin-top:14px}
+body.published-mode .checkout-results {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+body.published-mode .checkout-result {min-width:0;margin:0;background:var(--panel)}
+body.published-mode .checkout-result>summary {display:flex;align-items:center;gap:8px;list-style:none;min-height:44px;font-size:16px}
+body.published-mode .checkout-result>summary::-webkit-details-marker {display:none}
+body.published-mode .checkout-result>summary::before {content:'';width:7px;height:7px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg);flex:none}
+body.published-mode .checkout-result[open]>summary::before {transform:rotate(225deg)}
+body.published-mode .checkout-result>summary>strong {margin-left:auto;white-space:nowrap}
+body.published-mode .checkout-result .source-answer {white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:650px){body.published-mode .checkout-results {grid-template-columns:minmax(0,1fr)}}
 body.published-mode #site-search-open {
   display:inline-flex;
   align-items:center;

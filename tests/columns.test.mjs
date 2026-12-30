@@ -108,7 +108,7 @@ test('controller supports all column routes and old play links show identified w
     assert.match(homepage,/href="#checkup\/season\/boss-sokoban"/);
     assert.match(homepage,/href="#checkup\/season\/gear-scam"/);
     assert.match(homepage,/href="#checkup\/agent-challenge\/grok"/);
-    for(const route of [[],['results'],['works'],['works','visual'],['works','zebra','kimi-k3'],['play'],['compare']]){
+    for(const route of [[],['results'],['works'],['works','visual'],['works','zebra','kimi-k3'],['play'],['checkout'],['compare']]){
       const html=controller.render(route);
       assert.ok(html.length>100);assert.doesNotMatch(html,/暂时没有读出来|data-blind|data-suite-star|先猜|data-home-warmup/);
     }
@@ -120,28 +120,32 @@ test('controller supports all column routes and old play links show identified w
     globalThis.location.hash='#checkup/model/grok47';
     const grok=controller.render(['model','grok47']);
     assert.equal((grok.match(/思考强度 High/g)||[]).length,9);
-    assert.match(grok,/八题总分[\s\S]*?<strong>73\.7<\/strong>/);
-    assert.match(grok,/id="answer-christmas"[\s\S]*?计入本榜 9\.7 \/ 10/);
-    assert.match(grok,/id="answer-cache"[\s\S]*?计入本榜 10 \/ 10/);
-    assert.doesNotMatch(grok,/answer-reasoning|answer-edit/);
+    assert.match(grok,/八题总分[\s\S]*?<strong>93\.9<\/strong>/);
+    assert.match(grok,/id="answer-christmas"[\s\S]*?计入本榜 14\.6 \/ 15/);
+    assert.match(grok,/id="answer-cache"[\s\S]*?计入本榜 15 \/ 15/);
+    assert.match(grok,/id="answer-checkout"[\s\S]*?逐项复算 · 15 \/ 15/);
+    assert.doesNotMatch(grok,/answer-reasoning|answer-edit|answer-receipt/);
     const mainBoard=controller.render(['results']);
-    for(const name of ['圣诞树配乐','并发缓存'])assert.ok(mainBoard.includes(name+'<small>满分 10'));
-    assert.doesNotMatch(mainBoard,/推理纠错|定点改字/);
-    assert.match(mainBoard,/href="#checkup\/agent-challenge\/grok"[^>]*aria-label="圣诞树配乐 9\.7 \/ 10分"/);
-    assert.match(mainBoard,/href="#checkup\/agent-challenge\/cache\/grok47"[^>]*aria-label="并发缓存 10 \/ 10分"/);
+    for(const name of ['圣诞树配乐','并发缓存','外卖算价'])assert.ok(mainBoard.includes(name+'<small>满分 15'));
+    assert.doesNotMatch(mainBoard,/推理纠错|定点改字|账单整活/);
+    assert.match(mainBoard,/href="#checkup\/agent-challenge\/grok"[^>]*aria-label="圣诞树配乐 14\.6 \/ 15分"/);
+    assert.match(mainBoard,/href="#checkup\/agent-challenge\/cache\/grok47"[^>]*aria-label="并发缓存 15 \/ 15分"/);
     const kimi=controller.render(['model','kimi-k31-pro']);
-    assert.match(kimi,/计入本榜 9\.2 \/ 10/);
-    assert.match(kimi,/计入本榜 10 \/ 10/);
-    assert.match(mainBoard,/href="#checkup\/agent-challenge\/kimi-pro"[^>]*aria-label="圣诞树配乐 9\.2 \/ 10分"/);
+    assert.match(kimi,/计入本榜 13\.8 \/ 15/);
+    assert.match(kimi,/计入本榜 15 \/ 15/);
+    assert.match(mainBoard,/href="#checkup\/agent-challenge\/kimi-pro"[^>]*aria-label="圣诞树配乐 13\.8 \/ 15分"/);
     assert.match(controller.render(['edit']),/旧版题目 · 历史答卷/);
     const minimax=controller.render(['model','minimax-m31-flash']);
-    assert.match(minimax,/计入本榜 9\.3 \/ 10/);
-    assert.match(minimax,/计入本榜 10 \/ 10/);
-    assert.doesNotMatch(minimax,/总分待定/);
+    assert.match(minimax,/计入本榜 14 \/ 15/);
+    assert.match(minimax,/计入本榜 15 \/ 15/);
+    assert.match(minimax,/总分待定/);
+    assert.match(minimax,/id="answer-checkout"[\s\S]*?当前接入无法核实 High/);
+    assert.match(controller.render(['compare','qwen4-max','deepseek-v41-flash']),/八题总分相同/);
+    assert.match(controller.render(['works']),/账单整活 · 辣椒炒肉到底几份/);
     assert.match(controller.render(['visual']),/5 \/ 10 分 · 部分达成/);
     const method=controller.render(['how']);
-    assert.match(method,/第 2、3 题已换成圣诞树配乐与并发缓存/);
-    assert.match(method,/href="#checkup\/agent-challenge"/);
+    assert.match(method,/第八题「外卖算价」/);
+    assert.match(method,/href="#checkup\/agent-challenge\/christmas"/);
     for(const id of ['qwen38-max','gpt61-sol']){
       assert.match(controller.render(['model',id]),/没有找到这份答卷/);
       assert.doesNotMatch(controller.render(['compare']),new RegExp(id));
@@ -209,7 +213,7 @@ test('direct entry to the results page does not wait for short challenges or the
     await ready;
     const result=controller.render(['results']);
     assert.match(result,/studio-score-table/);
-    assert.match(result,/<strong>89\.3<\/strong>/);
+    assert.match(result,/<strong>82\.6<\/strong>/);
   }finally{globalThis.fetch=saved.fetch;globalThis.location=saved.location;globalThis.localStorage=saved.storage;}
 });
 

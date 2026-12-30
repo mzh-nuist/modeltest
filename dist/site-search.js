@@ -6,6 +6,7 @@ const topics = [
   ['整活作品', 'works', '绘画 SVG'],
   ['圣诞树配乐', 'agent-challenge/christmas', '前端 音乐'],
   ['并发缓存', 'agent-challenge/cache', '后端 JavaScript'],
+  ['外卖算价', 'checkout', '最优惠 拼单 免配送 最低价'],
   ['斑马奔跑', 'works/zebra', '草原 绘画'],
   ['鹈鹕骑车', 'works/visual', '自行车 pelican'],
   ['账单整活', 'receipt', '辣椒炒肉 识别 图片'],

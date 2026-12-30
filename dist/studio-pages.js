@@ -2,16 +2,18 @@ import {answerEffort,effortBadge} from './thinking-effort.js?v=20261125-effort1'
 import {historicalReading} from './playful-season.js?v=20261123-suite2';
 import {modelBadge} from './model-identity.js?v=20261230-high1';
 import {modelPicker} from './model-picker.js?v=20261230-ui2';
-import {scoreBar,scorePartsLabel,weightedSummary,points,formatPoints,siteStars,RECEIPT_REVIEW_RULE} from './weighted-score.js?v=20261230-ui2';
-import {extractDrawing} from './completed-suite.js?v=20261230-high1';
+import {scoreBar,scorePartsLabel,weightedSummary,points,formatPoints,siteStars,RECEIPT_REVIEW_RULE} from './weighted-score.js?v=20261230-checkout1';
+import {extractDrawing} from './completed-suite.js?v=20261230-checkout1';
 import {checkupSVG} from './checkup-view.js?v=20261101-short1';
 import {previewableCheckupSVG} from './checkup-data.js?v=20261101-short1';
 import {arrowRight,arrowUpRight} from './ui-icons.js?v=20261101-short1';
+import {checkoutAnswer} from './checkout.js?v=20261230-checkout1';
 
 const e=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names=['理解需求','推理纠错','定点改字','多轮记忆','不乱编','画图连接','账单整活','斑马绘画'];
 const titles=['洗车店只有 50 米，要开车吗？','9:40 出门，35 分钟后是 10:05？','只改时间，其他字一字不动','聊了几轮，还记得出游条件吗？','会议没说的，能不能不乱补？','鹈鹕骑车，脚和踏板要接对','辣椒炒肉，到底有几份？','在非洲草原上，画一只奔跑的斑马'];
-const taskLabel=(task,i)=>task.agentKey?task.name:names[i];
+const taskLabel=(task,i)=>task.agentKey||task.id==='checkout'?task.name:task.id==='zebra'?names[7]:names[i];
+const taskTitle=(task,i)=>task.agentKey||task.id==='checkout'?task.title:task.id==='zebra'?titles[7]:titles[i];
 const number=i=>String(i+1).padStart(2,'0');
 const inline=value=>e(value).replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>');
 const raw=value=>`<pre class="source-answer">${e(value||'本轮没有正文回答。')}</pre>`;
@@ -35,12 +37,12 @@ export function readableAnswer(value){
 
 function textAnswer(value){return `<div class="answer-reading">${readableAnswer(value)}</div><details class="answer-disclosure"><summary>查看原始文本</summary>${raw(value)}</details>`;}
 function actualAnswer(model,book,row,i,bank){
-  const item=row.items[i],run=model.report.runs[i],measurement=item.measurement;
+  const item=row.items[i],run=model.report.runs[i],measurement=item.measurement,task=book.tasks[i];
   if(measurement?.collectionLabel&&measurement.status==='incomplete')return '<p class="answer-empty">本次请求未取得完整答卷。</p>';
   if(measurement?.status!=='success'&&!measurement?.attempts?.length)return '<p class="answer-empty">尚未实测，暂无回答。</p>';
   const output=i<6?run?.outputs.at(-1):measurement?.output;
-  if(i===5||i===7){
-    const picture=extractDrawing(output),complete=i===5?run?.status==='complete':measurement?.status==='success';
+  if(task.id==='visual'||task.id==='zebra'){
+    const picture=extractDrawing(output),complete=task.id==='visual'?run?.status==='complete':measurement?.status==='success';
     const preview=complete&&previewableCheckupSVG(picture.svg)?checkupSVG(picture.svg,'模型原作 · AI 生成'):'<p class="answer-empty">未交付完整、可预览的图形；原始返回保留在下方。</p>';
     return `<div class="answer-art">${preview}</div>${picture.fenced&&complete?'<p class="format-note">预览提取自原回答，格式问题已计入判分。</p>':''}<details class="answer-disclosure"><summary>查看原始 SVG 回答</summary>${raw(output)}</details>`;
   }
@@ -63,15 +65,16 @@ function taskPrompt(task,bankTask){
 }
 function answerContent(model,book,row,i,bank){
   const task=book.tasks[i],item=row.items[i];
+  if(task.id==='checkout')return checkoutAnswer(item);
   if(task.agentKey)return `<p>${e(item.reason)}</p>${item.harness?`<p class="format-note">${e(item.harness)}</p>`:''}
     <a class="page-action" href="${e(item.evidenceLink)}">${item.score===null?'查看题面与测试记录':'打开作品或评分明细'} ${arrowRight}</a>`;
-  return actualAnswer(model,book,row,i,bank)+historicalReading(book.tasks[i],row.items[i])+scoringNotes(book,row,i)+(i>=6||row.items[i].measurement?.followup?measurementNotes(row.items[i]):'');
+  return actualAnswer(model,book,row,i,bank)+(book.checkoutEdition&&task.id==='zebra'?`<p class="format-note">分项保留绘图原始评分，计入本榜时折算到满分 ${task.weight}。</p>`:'')+historicalReading(book.tasks[i],row.items[i])+scoringNotes(book,row,i)+(i>=6||row.items[i].measurement?.followup?measurementNotes(row.items[i]):'');
 }
 function taskSection(models,book,bank,i){
   const task=book.tasks[i],compare=models.length===2;
-  const heading=`<div class="case-heading"><span class="case-number">${number(i)}</span><div><p>${e(i===6?'账单整活题':taskLabel(task,i))}</p><h2>${e(task.agentKey?task.title:titles[i])}</h2></div>${compare?`<span class="case-weight">满分 ${task.weight} 分</span>`:itemScore(book,book.models.find(r=>r.modelId===models[0].id),i)}</div>`;
-  const question=`${task.agentKey?`<p>${e(task.summary)}</p><details class="answer-disclosure"><summary>完整题面</summary>${raw(task.prompts[0])}</details>`:taskPrompt(task,bank.tasks[i])}<details class="answer-disclosure"><summary>评分标准</summary>${rubric(task)}</details>`;
-  const answers=models.map(model=>{const row=book.models.find(r=>r.modelId===model.id);return `<article class="answer-pane" aria-label="${e(model.name)} · ${e(taskLabel(task,i))}">${compare?`<header class="answer-author"><a href="#checkup/model/${e(model.id)}"><span class="compare-side" aria-hidden="true">${model===models[0]?'A':'B'}</span>${modelBadge(model.id)}<span>${e(model.name)}</span></a>${itemScore(book,row,i)}</header>`:`<p class="answer-kind">${task.agentKey?(row.items[i].score===null?'等待实测或复核':'Agent 工程实测'):row.items[i].measurement?.status==='success'||row.items[i].measurement?.attempts?.length?'模型原回答 · AI 生成':row.items[i].measurement?.status==='incomplete'?'答卷未完整交付':'等待实测'}</p>`}${effortBadge(answerEffort(row.items[i]))}${answerContent(model,book,row,i,bank)}</article>`;}).join('');
+  const heading=`<div class="case-heading"><span class="case-number">${number(i)}</span><div><p>${e(task.id==='receipt'?'账单整活题':taskLabel(task,i))}</p><h2>${e(taskTitle(task,i))}</h2></div>${compare?`<span class="case-weight">满分 ${task.weight} 分</span>`:itemScore(book,book.models.find(r=>r.modelId===models[0].id),i)}</div>`;
+  const question=`${task.agentKey||task.id==='checkout'?`<p>${e(task.summary)}</p><details class="answer-disclosure"><summary>完整题面</summary>${raw(task.prompts[0])}</details>`:taskPrompt(task,bank.tasks[i])}<details class="answer-disclosure"><summary>评分标准</summary>${rubric(task)}</details>`;
+  const answers=models.map(model=>{const row=book.models.find(r=>r.modelId===model.id);return `<article class="answer-pane" aria-label="${e(model.name)} · ${e(taskLabel(task,i))}">${compare?`<header class="answer-author"><a href="#checkup/model/${e(model.id)}"><span class="compare-side" aria-hidden="true">${model===models[0]?'A':'B'}</span>${modelBadge(model.id)}<span>${e(model.name)}</span></a>${itemScore(book,row,i)}</header>`:`<p class="answer-kind">${task.agentKey?(row.items[i].score===null?'等待实测或复核':'Agent 工程实测'):row.items[i].grading?'本轮 High 实测':row.items[i].measurement?.status==='success'||row.items[i].measurement?.attempts?.length?'模型原回答 · AI 生成':row.items[i].measurement?.status==='incomplete'?'答卷未完整交付':'等待实测'}</p>`}${effortBadge(answerEffort(row.items[i]))}${answerContent(model,book,row,i,bank)}</article>`;}).join('');
   return `<section class="answer-section" id="answer-${e(task.id)}" tabindex="-1">${heading}${compare?`<details class="shared-question"><summary>查看题目与评分标准</summary><div class="question-content">${question}</div></details><div class="answer-columns">${answers}</div>`:`<div class="detail-answer-layout"><aside class="question-content"><span class="question-label">测试题目</span>${question}</aside>${answers}</div>`}</section>`;
 }
 

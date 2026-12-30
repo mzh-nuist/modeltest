@@ -1,5 +1,5 @@
 import {esc as escape} from './lib.js?v=20261101-short1';
-import {extractDrawing} from './completed-suite.js?v=20261230-high1';
+import {extractDrawing} from './completed-suite.js?v=20261230-checkout1';
 import {previewableCheckupSVG} from './checkup-data.js?v=20261101-short1';
 import {arrowRight} from './ui-icons.js?v=20261101-short1';
 import {effortBadge} from './thinking-effort.js?v=20261125-effort1';

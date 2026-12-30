@@ -1,16 +1,18 @@
 import {answerEffort,effortBadge} from './thinking-effort.js?v=20261125-effort1';
 import {arrowUpRight,arrowRight} from './ui-icons.js?v=20261101-short1';
-import {weightedSummary,scoreParts,scorePartsLabel,scoreBar,points,formatPoints,siteStars} from './weighted-score.js?v=20261230-ui2';
-import {extractDrawing} from './completed-suite.js?v=20261230-high1';
+import {weightedSummary,scoreParts,scorePartsLabel,scoreBar,points,formatPoints,siteStars} from './weighted-score.js?v=20261230-checkout1';
+import {extractDrawing} from './completed-suite.js?v=20261230-checkout1';
 import {previewableCheckupSVG} from './checkup-data.js?v=20261101-short1';
 import {modelBadge} from './model-identity.js?v=20261230-high1';
 import {repairViewer} from './repair-viewer.js?v=20261230-repair4';
+import {CHECKOUT_GROUPS} from './checkout.js?v=20261230-checkout1';
 
 const e=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const url=(route='')=>'#checkup'+(route?'/'+route:'');
 const shortNames=['理解需求','推理纠错','定点改字','多轮记忆','不乱编','画图连接','账单整活','斑马绘画'];
 const titles=['洗车店只有 50 米，要开车吗？','9:40 出门，35 分钟后是 10:05？','只改时间，其他字一字不动','聊了几轮，还记得出游条件吗？','会议没说的，能不能不乱补？','鹈鹕骑车，脚和踏板要接对','辣椒炒肉，到底有几份？','在非洲草原上，画一只奔跑的斑马'];
-const taskLabel=(task,i)=>task.agentKey?task.name:shortNames[i];
+const taskLabel=(task,i)=>task.agentKey||task.id==='checkout'?task.name:task.id==='zebra'?shortNames[7]:shortNames[i];
+const questionTitle=(task,i)=>task.agentKey||task.id==='checkout'?task.title:task.id==='zebra'?titles[7]:titles[i];
 const taskHref=task=>task.destination||url(task.id);
 const artTasks={zebra:{name:'斑马奔跑',prompt:'画一只在非洲稀树草原上奔跑的斑马。'},visual:{name:'鹈鹕骑车',prompt:'画鹈鹕骑自行车：脚踩踏板、翅膀扶把、坐在车座上。'}};
 const link=(route,label)=>`<a class="column-link" href="${url(route)}">${label} ${arrowRight}</a>`;
@@ -110,6 +112,11 @@ function pendingModels(data,book){
   if(!models.length)return '';
   if(book.agentTasks)models.sort((a,b)=>b.score.graded-a.score.graded);
   return `<section class="pending-models" aria-label="待测与待复核模型"><h2>${book.agentTasks?'尚未排入主榜':'待测 / 待复核模型'} <span>${models.length} 款</span></h2><div class="pending-model-grid">${models.map(({model,row,score})=>{
+    const pending=book.checkoutEdition&&row.items.find(item=>item.taskId==='checkout'&&item.score===null);
+    if(pending)return `<a class="pending-model-card" href="${url('model/'+model.id)}">
+      <span class="column-model">${modelBadge(model.id)}<span>${e(model.name)}${modelEffort(row)}</span></span>
+      <span class="pending-model-note">外卖算价待测 · 已评 ${score.graded} / ${book.tasks.length} 题<br>${e(pending.reason)}</span>
+      <span class="pending-open">看答卷 ${arrowRight}</span></a>`;
     const note=book.agentTasks?book.tasks.filter((task,i)=>!task.agentKey&&row.items[i].score===null).map(task=>task.name).join('、'):(model.pendingReason||'答卷尚未完成，暂不排名。');
     const taskStatus=book.agentTasks?book.tasks.map((task,i)=>{
       if(!task.agentKey)return '';
@@ -122,19 +129,24 @@ function pendingModels(data,book){
       <span class="pending-open">${book.agentTasks?'看答卷':model.report.runs.some(run=>run.status!=='not_run')?'待复核':'待测'} ${arrowRight}</span></a>`;
   }).join('')}</div></section>`;
 }
-function resultLegend(onBoard=false){
+function resultLegend(book,onBoard=false){
+  if(book.checkoutEdition)return '<div class="result-legend grouped-legend'+(onBoard?' result-legend-board':'')+'">'+
+    CHECKOUT_GROUPS.map(({id,label})=>`<span class="bar-${id}">${label}</span>`).join('')+'</div>';
   return '<div class="result-legend'+(onBoard?' result-legend-board':'')+'"><span>常规七题</span><span>账单整活</span></div>';
 }
 function leaderPanel(leaders,book){
   if(!leaders.length)return '';
-  const rows=leaders.slice(0,3).map(({model,row,score},index)=>
-    '<li><a href="'+url('model/'+model.id)+'"><span class="leader-rank" aria-hidden="true">'+(index+1)+
+  const rows=withRanks(leaders,book).filter(({rank})=>rank<=3).map(({model,row,score,rank})=>
+    '<li><a href="'+url('model/'+model.id)+'"><span class="leader-rank" aria-hidden="true">'+rank+
     '</span>'+modelBadge(model.id)+'<span class="leader-identity">'+e(model.name)+
     scoreBar(book,row,score.finalScore)+'</span><strong>'+formatPoints(score.finalScore)+'</strong></a></li>'
   ).join('');
   return '<section class="hero-leaders" aria-labelledby="hero-leaders-title">'+
     '<header><h2 id="hero-leaders-title">榜单前三</h2><span>八题合计 100 分</span></header>'+
-    '<ol>'+rows+'</ol>'+(book.agentTasks?resultLegend():'')+'</section>';
+    '<ol>'+rows+'</ol>'+(book.agentTasks?resultLegend(book):'')+'</section>';
+}
+function withRanks(rows,book){
+  return rows.map((entry,i)=>({...entry,rank:book.checkoutEdition?rows.findIndex(row=>row.score.finalScore===entry.score.finalScore)+1:i+1}));
 }
 export function studioScores(data,book,{filter='all'}={}){
   const rows=rankedModels(data,book).filter(({score})=>filter!=='passed'||score.qualified);
@@ -146,14 +158,14 @@ export function studioScores(data,book,{filter='all'}={}){
   const columns=receipt?[receipt,...regular]:tasks;
   const subtotal=receipt?`<th class="regular-col">常规七题<small>满分 ${regular.reduce((sum,{task})=>sum+task.weight,0)}</small></th>`:'';
   const head=columns.map(({task,index})=>`<th class="metric-col">${e(taskLabel(task,index))}<small>满分 ${task.weight}</small></th>`).join('');
-  const body=rows.map(({model,row,score},i)=>{
+  const body=withRanks(rows,book).map(({model,row,score,rank})=>{
     const parts=scoreParts(book,row);
     const cells=columns.map(({task,index})=>{
       const item=row.items[index],value=formatPoints(points(item.score,task.weight));
       const href=item.evidenceLink||taskHref(task);
       return `<td class="metric-col"><a class="metric ${statusClass(item)}" href="${e(href)}" aria-label="${e(taskLabel(task,index))} ${value} / ${task.weight}分">${value}</a></td>`;
     }).join('');
-    return `<tr><td class="rank-col">${String(i+1).padStart(2,'0')}</td>
+    return `<tr><td class="rank-col">${String(rank).padStart(2,'0')}</td>
       <th scope="row">${modelLink(model,modelEffort(row))}</th>
       <td class="total-col"><strong>${formatPoints(score.finalScore)}</strong>${scoreBar(book,row,score.finalScore)}</td>
       ${parts?`<td class="regular-col">${formatPoints(parts.regular)}</td>`:''}${cells}
@@ -166,7 +178,7 @@ export function studioScores(data,book,{filter='all'}={}){
     </tr></thead><tbody>${body||`<tr><td colspan="${columns.length+(receipt?6:5)}">当前筛选下暂无模型。</td></tr>`}</tbody></table>`;
 }
 export function studioQuestions(book){
-  return book.tasks.map((t,i)=>`<a class="question-row" href="${taskHref(t)}"><span class="q-num">0${i+1}</span><div><span class="q-category">${e(taskLabel(t,i))}</span><h3>${e(t.agentKey?t.title:titles[i])}</h3></div><span class="q-weight">${t.weight}<small>分</small></span><span class="q-arrow" aria-hidden="true">${arrowRight}</span></a>`).join('');
+  return book.tasks.map((t,i)=>`<a class="question-row" href="${taskHref(t)}"><span class="q-num">0${i+1}</span><div><span class="q-category">${e(taskLabel(t,i))}</span><h3>${e(questionTitle(t,i))}</h3></div><span class="q-weight">${t.weight}<small>分</small></span><span class="q-arrow" aria-hidden="true">${arrowRight}</span></a>`).join('');
 }
 function measurementOverview(data,book){
   const graded=book.models.filter(r=>weightedSummary(book,r).complete).length;
@@ -175,7 +187,7 @@ function measurementOverview(data,book){
   return measured===graded?`${measured} 款已测${data.models.length>measured?' · '+(data.models.length-measured)+' 款待测':''}`:`${measured} 款已实测 · ${graded} 款已评分 · ${measured-graded} 款待复核 · ${data.models.length-measured} 款待测`;
 }
 export function studioArchive(data,book,preferences={}){
-  return `<div class="studio-home column-page">${pageHead('01 / 模型测评',book.agentTasks?'八题实测榜':'八道日常题，看看谁更靠谱。',`${measurementOverview(data,book)} · 满分 100`)}<div class="column-actions">${link('compare','模型对比')}${link('how','题目与评分')}${christmasLink()}${book.agentTasks?'':link('harness','三道工程实测')+codexLink()}</div><section class="column-section">${sectionHead('01','八项成绩')}${book.agentTasks?resultLegend(true):''}<div class="score-scroll" tabindex="0" role="region" aria-label="八项成绩，可横向滚动">${studioScores(data,book,preferences)}</div><p class="column-note">${book.agentTasks?'常规七题 80 分，账单整活 20 分。八题评完后排名。':'日常榜总分只计下列八题。'}80 分合格，90 分优秀。</p><details class="column-disclosure"><summary>评分说明</summary><p>思考强度按请求时的设置标注。不同平台的同名档位各自定义。</p><p>账单整活按出题者约定的“1 份”计分。票据层级尚未核实，这题单列 20 分。</p>${link('how','查看完整评分标准')}</details></section><div class="column-model-grid">${modelCards(data,book)}</div>${pendingModels(data,book)}<section class="column-section">${sectionHead('02','这次测了什么？','season/dynamic-pelican','动态鹈鹕题面')}<div id="question-list">${studioQuestions(book)}</div></section></div>`;
+  return `<div class="studio-home column-page">${pageHead('01 / 模型测评',book.agentTasks?'八题实测榜':'八道日常题，看看谁更靠谱。',`${measurementOverview(data,book)} · 满分 100`)}<div class="column-actions">${link('compare','模型对比')}${link('how','题目与评分')}${christmasLink()}${book.agentTasks?'':link('harness','三道工程实测')+codexLink()}</div><section class="column-section">${sectionHead('01','八项成绩')}${book.agentTasks?resultLegend(book,true):''}<div class="score-scroll" tabindex="0" role="region" aria-label="八项成绩，可横向滚动">${studioScores(data,book,preferences)}</div><p class="column-note">${book.checkoutEdition?'八题评完后排名，同分并列。':book.agentTasks?'常规七题 80 分，账单整活 20 分。八题评完后排名。':'日常榜总分只计下列八题。'}80 分合格，90 分优秀。</p><details class="column-disclosure"><summary>评分说明</summary><p>思考强度按请求时的设置标注。不同平台的同名档位各自定义。</p>${book.checkoutEdition?'<p>前七题沿用已有答卷折算。新增外卖算价题为本轮 High 实测。</p>':'<p>账单整活按出题者约定的“1 份”计分。票据层级尚未核实，这题单列 20 分。</p>'}${link('how','查看完整评分标准')}</details></section><div class="column-model-grid">${modelCards(data,book)}</div>${pendingModels(data,book)}<section class="column-section">${sectionHead('02','这次测了什么？','season/dynamic-pelican','动态鹈鹕题面')}<div id="question-list">${studioQuestions(book)}</div></section></div>`;
 }
 export function studioHome(data,book,{shortHighlights=[],agentRun}={}){
   const catalog=drawingCatalog(data,book);
@@ -187,7 +199,7 @@ export function studioHome(data,book,{shortHighlights=[],agentRun}={}){
     <div class="home-hero">
       <header class="home-intro"><h1>AI 到底有多靠谱？</h1>
         <p>同一道题给不同模型。看谁答得明白，谁把活儿整漂亮。</p>
-        <div class="home-intro-links"><a class="home-primary" href="${url('results')}">${leaders.length?`看 ${leaders.length} 款模型的成绩`:'看模型成绩'} ${arrowRight}</a>${link('compare','对比模型')}</div>
+        <div class="home-intro-links"><a class="home-primary" href="${url('results')}">${leaders.length?`看 ${leaders.length} 款模型的成绩`:'看模型成绩'} ${arrowRight}</a>${link('compare','对比模型')}${book.checkoutEdition?link('checkout','外卖算价实测'):''}</div>
       </header>
       ${leaderPanel(leaders,book)}
     </div>
@@ -210,7 +222,7 @@ export function studioHome(data,book,{shortHighlights=[],agentRun}={}){
     </section>
     <section class="column-section home-models">${sectionHead('',book.agentTasks?'全部模型 · 八题实测':'全部模型 · 日常八题','results','看各题得分')}
       <div class="column-model-grid">${modelCards(data,book)}</div>${pendingModels(data,book)}
-      <div class="home-suite-links">${link('receipt','账单整活题')}</div>
+      ${book.checkoutEdition?'':`<div class="home-suite-links">${link('receipt','账单整活题')}</div>`}
     </section>
   </div>`;
 }
@@ -255,7 +267,9 @@ export function studioWorks(data,book,taskId='',modelId=''){
       ${sectionHead('',artTasks[id].name,id,'题目与答卷')}
       <div class="work-grid">${catalog[id].map((entry,i)=>artCard(entry,{eager:i<3&&id===(active||ids[0])})).join('')||'<p>这道题暂时没有可展示的原作。</p>'}</div>
     </section>`).join('');
-  return `<div class="column-page exhibit">${exhibitHead('整活作品',link('agent-challenge','圣诞树配乐'),'作品分类',filters)}${collections}</div>`;
+  return `<div class="column-page exhibit">${exhibitHead('整活作品',link('agent-challenge','圣诞树配乐'),'作品分类',filters)}
+    ${book.checkoutEdition&&!active?`<div class="exhibit-extra">${link('receipt','账单整活 · 辣椒炒肉到底几份？')}</div>`:''}
+    ${collections}</div>`;
 }
 
 function editCard({model,item,outputs},task,changes,historicalEdit){

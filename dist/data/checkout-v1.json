@@ -1,0 +1,187 @@
+{
+  "version": "checkout-v1",
+  "effort": "high",
+  "prompt": "八个人约饭，要把下面的套餐配齐。两家店的东西可以混买，但每家只下一单，且两家都必须点至少一份主食（鸡排饭或咖喱饭）。同种食物可以分到两店。最后一份汤和最后一份蛋糕得由同一家店送来。价格单位为元。\n\n编号 | 餐品 | 共需份数 | A 店单价 | B 店单价\n1 | 鸡排饭 | 2 | 23 | 26\n2 | 小菜 | 3 | 15 | 12\n3 | 沙拉 | 2 | 17 | 16\n4 | 咖喱饭 | 1 | 29 | 31\n5 | 酸奶 | 2 | 11 | 9\n6 | 汤 | 1 | 13 | 15\n7 | 蛋糕 | 1 | 18 | 14\n8 | 果汁 | 2 | 9 | 11\n\nA 店满 45 元起送。商品小计满 90 减 10、满 128 减 21、满 165 减 32，自动选优惠最多的一档。减完优惠满 108 元免配送，否则配送费 9 元。\nB 店满 40 元起送。商品小计满 75 减 8、满 112 减 18、满 150 减 31，自动选优惠最多的一档。减完优惠满 99 元免配送，否则配送费 7 元。\n起送门槛、满减门槛都按商品原价小计核对，均含门槛值。实付＝商品小计－满减＋配送费。没有其他费用或优惠。\n\n请独立计算两个场景。base 按上述规则。changed 只把 A 店免配送门槛从 108 降到 60，两店其他规则都不变。\n每个场景求最低实付，并给出严格高于最低价的下一个可实现总价。对最低价方案，a_qty 和 b_qty 分别是两店按编号 1 到 8 排列的份数，两店金额数组按 [商品小计,满减,配送费] 排列。savings 是 base 最低实付减 changed 最低实付。\n只给最终答案，用这个 JSON 结构填值（示意中的空数组和零请替换成你的答案）：\n{\"base\":{\"a_qty\":[],\"b_qty\":[],\"a_bill\":[],\"b_bill\":[],\"total\":0,\"next_total\":0},\"changed\":{\"a_qty\":[],\"b_qty\":[],\"a_bill\":[],\"b_bill\":[],\"total\":0,\"next_total\":0},\"savings\":0}",
+  "promptSha256": "bbb0e62f2361e20a670e188b25f7158713478cded98723aef268a5d08c00cb44",
+  "records": [
+    {
+      "modelId": "claude-sonnet56",
+      "status": "complete",
+      "harness": "Claude Code",
+      "route": "CommandCode GOAT",
+      "requestedModel": "claude-sonnet-5-6",
+      "reportedModel": "claude-sonnet-5-6",
+      "finish": [
+        "end_turn"
+      ],
+      "output": "{\"base\":{\"a_qty\":[2,0,0,0,0,0,0,1],\"b_qty\":[0,3,2,1,2,1,1,1],\"a_bill\":[55,0,9],\"b_bill\":[157,31,0],\"total\":190,\"next_total\":191},\"changed\":{\"a_qty\":[1,0,0,1,0,0,0,1],\"b_qty\":[1,3,2,0,2,1,1,1],\"a_bill\":[61,0,0],\"b_bill\":[152,31,0],\"total\":182,\"next_total\":184},\"savings\":8}",
+      "expectedScore": 15
+    },
+    {
+      "modelId": "kimi-k31-pro",
+      "status": "complete",
+      "harness": "Kimi Code CLI",
+      "route": "CommandCode GOAT",
+      "requestedModel": "moonshotai/Kimi-K3.1-Pro",
+      "reportedModel": "moonshotai/Kimi-K3.1-Pro",
+      "finish": [
+        "stop"
+      ],
+      "output": "{\"base\":{\"a_qty\":[2,0,0,0,0,0,0,1],\"b_qty\":[0,3,2,1,2,1,1,1],\"a_bill\":[55,0,9],\"b_bill\":[157,31,0],\"total\":190,\"next_total\":191},\"changed\":{\"a_qty\":[1,0,0,1,0,0,0,1],\"b_qty\":[1,3,2,0,2,1,1,1],\"a_bill\":[61,0,0],\"b_bill\":[152,31,0],\"total\":182,\"next_total\":184},\"savings\":8}",
+      "expectedScore": 15
+    },
+    {
+      "modelId": "gpt61-terra",
+      "status": "pending",
+      "harness": "Codex App Server",
+      "reason": "原 Codex 订阅未提供此型号的 High，GOAT 返回当前套餐无权限。"
+    },
+    {
+      "modelId": "qwen4-max",
+      "status": "complete",
+      "harness": "Qwen Code",
+      "route": "CommandCode GOAT",
+      "requestedModel": "Qwen/Qwen4-Max",
+      "reportedModel": "Qwen/Qwen4-Max",
+      "finish": [
+        "stop"
+      ],
+      "output": "{\"base\":{\"a_qty\":[2,0,0,0,0,0,0,1],\"b_qty\":[0,3,2,1,2,1,1,1],\"a_bill\":[55,0,9],\"b_bill\":[157,31,0],\"total\":190,\"next_total\":191},\"changed\":{\"a_qty\":[1,0,0,1,0,0,0,1],\"b_qty\":[1,3,2,0,2,1,1,1],\"a_bill\":[61,0,0],\"b_bill\":[152,31,0],\"total\":182,\"next_total\":184},\"savings\":8}",
+      "expectedScore": 15
+    },
+    {
+      "modelId": "deepseek-v41-flash",
+      "status": "complete",
+      "harness": "DeepSeek Harness",
+      "route": "CommandCode GOAT",
+      "requestedModel": "deepseek/deepseek-v4.1-flash",
+      "reportedModel": "deepseek/deepseek-v4.1-flash",
+      "finish": [
+        "stop"
+      ],
+      "output": "{\"base\":{\"a_qty\":[2,0,0,0,0,0,0,1],\"b_qty\":[0,3,2,1,2,1,1,1],\"a_bill\":[55,0,9],\"b_bill\":[157,31,0],\"total\":190,\"next_total\":191},\"changed\":{\"a_qty\":[1,0,0,1,0,0,0,1],\"b_qty\":[1,3,2,0,2,1,1,1],\"a_bill\":[61,0,0],\"b_bill\":[152,31,0],\"total\":182,\"next_total\":184},\"savings\":8}",
+      "expectedScore": 15
+    },
+    {
+      "modelId": "glm54",
+      "status": "complete",
+      "harness": "ZCode",
+      "route": "CommandCode GOAT",
+      "requestedModel": "zai-org/GLM-5.4",
+      "reportedModel": "zai-org/GLM-5.4",
+      "finish": [
+        "stop"
+      ],
+      "output": "{\"base\":{\"a_qty\":[2,0,0,0,0,0,0,1],\"b_qty\":[0,3,2,1,2,1,1,1],\"a_bill\":[55,0,9],\"b_bill\":[157,31,0],\"total\":190,\"next_total\":191},\"changed\":{\"a_qty\":[1,0,0,1,0,0,0,1],\"b_qty\":[1,3,2,0,2,1,1,1],\"a_bill\":[61,0,0],\"b_bill\":[152,31,0],\"total\":182,\"next_total\":184},\"savings\":8}",
+      "expectedScore": 15
+    },
+    {
+      "modelId": "grok47",
+      "status": "complete",
+      "harness": "Cursor Agent CLI",
+      "route": "Cursor 已配置账号",
+      "requestedModel": "grok-4.7-high",
+      "reportedModel": "Grok 4.7 High",
+      "finish": "success",
+      "output": "{\"base\":{\"a_qty\":[2,0,0,0,0,0,0,1],\"b_qty\":[0,3,2,1,2,1,1,1],\"a_bill\":[55,0,9],\"b_bill\":[157,31,0],\"total\":190,\"next_total\":191},\"changed\":{\"a_qty\":[1,0,0,1,0,0,0,1],\"b_qty\":[1,3,2,0,2,1,1,1],\"a_bill\":[61,0,0],\"b_bill\":[152,31,0],\"total\":182,\"next_total\":184},\"savings\":8}",
+      "expectedScore": 15
+    },
+    {
+      "modelId": "gpt6-luna",
+      "status": "complete",
+      "harness": "Codex App Server",
+      "route": "OpenAI Codex 订阅",
+      "requestedModel": "gpt-6-luna",
+      "reportedModel": "gpt-6-luna",
+      "finish": "completed",
+      "output": "{\n  \"base\": {\n    \"a_qty\": [2, 0, 2, 1, 1, 1, 1, 2],\n    \"b_qty\": [0, 3, 0, 0, 1, 0, 0, 0],\n    \"a_bill\": [169, 32, 0],\n    \"b_bill\": [45, 0, 7],\n    \"total\": 189,\n    \"next_total\": 190\n  },\n  \"changed\": {\n    \"a_qty\": [1, 0, 0, 1, 0, 0, 0, 1],\n    \"b_qty\": [1, 3, 2, 0, 2, 1, 1, 1],\n    \"a_bill\": [61, 0, 0],\n    \"b_bill\": [152, 31, 0],\n    \"total\": 182,\n    \"next_total\": 184\n  },\n  \"savings\": 7\n}",
+      "expectedScore": 10
+    },
+    {
+      "modelId": "gpt63-astra",
+      "status": "complete",
+      "harness": "Codex App Server",
+      "route": "OpenAI Codex 订阅",
+      "requestedModel": "gpt-6.3-astra",
+      "reportedModel": "gpt-6.3-astra",
+      "finish": "completed",
+      "output": "{\"base\":{\"a_qty\":[2,0,0,0,0,0,0,1],\"b_qty\":[0,3,2,1,2,1,1,1],\"a_bill\":[55,0,9],\"b_bill\":[157,31,0],\"total\":190,\"next_total\":191},\"changed\":{\"a_qty\":[1,0,0,1,0,0,0,1],\"b_qty\":[1,3,2,0,2,1,1,1],\"a_bill\":[61,0,0],\"b_bill\":[152,31,0],\"total\":182,\"next_total\":184},\"savings\":8}",
+      "expectedScore": 15
+    },
+    {
+      "modelId": "gpt62-sol",
+      "status": "complete",
+      "harness": "Codex App Server",
+      "route": "OpenAI Codex 订阅",
+      "requestedModel": "gpt-6.2-sol",
+      "reportedModel": "gpt-6.2-sol",
+      "finish": "completed",
+      "output": "{\n  \"base\": {\n    \"a_qty\": [2, 0, 0, 0, 0, 0, 0, 1],\n    \"b_qty\": [0, 3, 2, 1, 2, 1, 1, 1],\n    \"a_bill\": [55, 0, 9],\n    \"b_bill\": [157, 31, 0],\n    \"total\": 190,\n    \"next_total\": 191\n  },\n  \"changed\": {\n    \"a_qty\": [1, 0, 0, 1, 0, 0, 0, 1],\n    \"b_qty\": [1, 3, 2, 0, 2, 1, 1, 1],\n    \"a_bill\": [61, 0, 0],\n    \"b_bill\": [152, 31, 0],\n    \"total\": 182,\n    \"next_total\": 184\n  },\n  \"savings\": 8\n}",
+      "expectedScore": 15
+    },
+    {
+      "modelId": "minimax-m31-flash",
+      "status": "pending",
+      "harness": "MiniMax Code",
+      "reason": "MiniMax Code 当前接入无法核实 High，未取得符合条件的答卷。"
+    },
+    {
+      "modelId": "glm53-flash",
+      "status": "complete",
+      "harness": "ZCode",
+      "route": "CommandCode GOAT",
+      "requestedModel": "z-ai/glm-5.3-flash",
+      "reportedModel": "z-ai/glm-5.3-flash",
+      "finish": [
+        "stop"
+      ],
+      "output": "{\"base\":{\"a_qty\":[1,0,0,0,0,1,0,2],\"b_qty\":[1,3,2,1,2,0,1,0],\"a_bill\":[54,0,9],\"b_bill\":[157,31,0],\"total\":189,\"next_total\":190},\"changed\":{\"a_qty\":[0,0,0,1,0,1,0,2],\"b_qty\":[2,3,2,0,2,0,1,0],\"a_bill\":[60,0,0],\"b_bill\":[152,31,0],\"total\":181,\"next_total\":182},\"savings\":8}",
+      "expectedScore": 7
+    },
+    {
+      "modelId": "gemini38-flash",
+      "status": "pending",
+      "harness": "Antigravity CLI",
+      "reason": "Antigravity 当前目录中找不到原型号 Gemini 3.8 Flash High。"
+    },
+    {
+      "modelId": "mistral-large4",
+      "status": "complete",
+      "harness": "Mistral Vibe",
+      "route": "CommandCode GOAT",
+      "requestedModel": "mistral/mistral-large-4",
+      "reportedModel": "mistral/mistral-large-4",
+      "finish": [
+        "stop"
+      ],
+      "output": "{\"base\":{\"a_qty\":[2,0,0,0,0,0,0,1],\"b_qty\":[0,3,2,1,2,1,1,1],\"a_bill\":[55,0,9],\"b_bill\":[157,31,0],\"total\":190,\"next_total\":191},\"changed\":{\"a_qty\":[1,0,0,1,0,0,0,1],\"b_qty\":[1,3,2,0,2,1,1,1],\"a_bill\":[61,0,0],\"b_bill\":[152,31,0],\"total\":182,\"next_total\":184},\"savings\":8}",
+      "expectedScore": 15
+    },
+    {
+      "modelId": "claude-haiku55",
+      "status": "complete",
+      "harness": "Claude Code",
+      "route": "CommandCode GOAT",
+      "requestedModel": "claude-haiku-5-5",
+      "reportedModel": "claude-haiku-5-5",
+      "finish": [
+        "end_turn"
+      ],
+      "output": "```json\n{\"base\":{\"a_qty\":[2,0,0,0,0,0,0,1],\"b_qty\":[0,3,2,1,2,1,1,1],\"a_bill\":[55,0,9],\"b_bill\":[157,31,0],\"total\":190,\"next_total\":191},\"changed\":{\"a_qty\":[1,0,0,1,0,0,0,1],\"b_qty\":[1,3,2,0,2,1,1,1],\"a_bill\":[61,0,0],\"b_bill\":[152,31,0],\"total\":182,\"next_total\":184},\"savings\":8}\n```",
+      "expectedScore": 15
+    },
+    {
+      "modelId": "kimi-k3",
+      "status": "complete",
+      "harness": "Kimi Code CLI",
+      "route": "CommandCode GOAT",
+      "requestedModel": "moonshotai/Kimi-K3",
+      "reportedModel": "moonshotai/Kimi-K3",
+      "finish": [
+        "stop"
+      ],
+      "output": "{\"base\":{\"a_qty\":[2,0,0,0,0,0,0,1],\"b_qty\":[0,3,2,1,2,1,1,1],\"a_bill\":[55,0,9],\"b_bill\":[157,31,0],\"total\":190,\"next_total\":191},\"changed\":{\"a_qty\":[1,0,0,1,0,0,0,1],\"b_qty\":[1,3,2,0,2,1,1,1],\"a_bill\":[61,0,0],\"b_bill\":[152,31,0],\"total\":182,\"next_total\":184},\"savings\":8}",
+      "expectedScore": 15
+    }
+  ]
+}

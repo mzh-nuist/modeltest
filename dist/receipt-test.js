@@ -1,7 +1,7 @@
 import {answerEffort,effortBadge} from './thinking-effort.js?v=20261125-effort1';
 import {modelBadge} from './model-identity.js?v=20261230-high1';
-import {completionBody} from './completed-suite.js?v=20261230-high1';
-import {weightedGrade,RECEIPT_REVIEW_RULE} from './weighted-score.js?v=20261230-ui2';
+import {completionBody} from './completed-suite.js?v=20261230-checkout1';
+import {weightedGrade,RECEIPT_REVIEW_RULE} from './weighted-score.js?v=20261230-checkout1';
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function gradeReceiptAnswer(answer){
   const s=String(answer).normalize('NFKC').trim().replace(/[。.!！\s]/g,'');
@@ -15,5 +15,29 @@ export function receiptView(task,models,suite=null){return `<div class="page-hea
 export function createReceiptController({main,rerender}){
   let task=null,error='',loading=false;async function load(){loading=true;try{const r=await fetch('data/receipt-test.json');if(!r.ok)throw Error('图片题文件未读到');task=validateReceiptTask(await r.json());}catch(err){error=err.message;}if(location.hash==='#checkup/receipt')rerender();}
   main.addEventListener('click',async ev=>{if(location.hash!=='#checkup/receipt')return;const b=ev.target.closest('button');if(b?.hasAttribute('data-receipt-copy')){const status=main.querySelector('#receipt-copy-status');try{await navigator.clipboard.writeText(task.prompt);status.textContent='已复制；记得同时附上原图。';}catch{status.textContent='请选中上方提问复制，并同时附上原图。';}}if(b?.hasAttribute('data-receipt-grade')){const grade=gradeReceiptAnswer(main.querySelector('#receipt-answer').value);main.querySelector('#receipt-grade').innerHTML=`<p><strong>${e(grade.label)} · ${grade.score===null?'待评':grade.score+' / 20 分'}</strong><br>${e(grade.reason)}</p>`;}});
-  return {render(models,suite=null){if(!task&&!error&&!loading)load();return error?`<p>${e(error)}</p>`:task?receiptView(suite?.highOnly?{...task,note:'同一张原图，比较各模型的数量判断。'}:task,models,suite):'<p>正在读取账单图新题…</p>';}};
+  return {render(models,suite=null,{exhibit=false}={}){
+    if(!task&&!error&&!loading)load();
+    if(error)return `<p>${e(error)}</p>`;
+    if(!task)return '<p role="status">正在读取账单原图…</p>';
+    if(exhibit)return receiptExhibit(task,models,suite);
+    return receiptView(suite?.highOnly?{...task,note:'同一张原图，比较各模型的数量判断。'}:task,models,suite);
+  }};
+}
+
+function receiptExhibit(task,models,suite){
+  const index=suite.tasks.findIndex(t=>t.id==='receipt');
+  const label=item=>item.score===2?'符合参考答案':item.score===0?'与参考答案不同':'待复核';
+  return `<div class="column-page exhibit"><header class="column-heading">
+    <a class="column-link" href="#checkup/works">返回整活作品</a><h1>辣椒炒肉到底几份？</h1>
+    <p>一张账单，看看不同模型怎么读。整活题，独立展示。</p></header>
+    <div class="receipt-layout"><figure><img src="${e(task.image)}" alt="餐厅点菜单原图" width="1320" height="1149"><figcaption><a href="${e(task.image)}" target="_blank" rel="noopener">打开账单原图</a></figcaption></figure>
+    <div class="receipt-instructions"><h2>${e(task.prompt)}</h2><button type="button" data-receipt-copy>复制提问</button>
+    <p class="evidence-meta" role="status" id="receipt-copy-status"></p>
+    <details class="receipt-reference"><summary>看出题者的参考答案</summary><p>出题者的参考答案是 1 份。原图里的两行可能是主项和子项，实际票据规则尚未独立核实。</p></details></div></div>
+    <section class="column-section"><h2>模型当时怎么答</h2><div class="checkout-results">${models.map(model=>{
+      const item=suite.models.find(row=>row.modelId===model.id)?.items[index];
+      if(!item)return '';
+      return `<details class="checkout-result"><summary>${modelBadge(model.id)}<span>${e(model.name)}</span><strong>${item.measurement?.output?label(item):'待测'}</strong></summary>
+        <div class="answer-pane">${effortBadge(answerEffort(item))}${item.measurement?.output?`<pre class="source-answer">${e(item.measurement.output)}</pre>`:'<p>暂无可展示的原回答。</p>'}</div></details>`;
+    }).join('')}</div></section></div>`;
 }
