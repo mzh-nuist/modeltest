@@ -30,6 +30,8 @@
 
 [Grok 4.7](https://modeltest.cc/#checkup/model/grok47) 的鹈鹕题使用 Grok 订阅 High，得 5/10。复核斑马原答卷后，本题修正为 14/15。
 
+[GPT‑6.3 Astra](https://modeltest.cc/#checkup/model/gpt63-astra) 使用 Codex 原生 High 完成八项测试，生效后替换主榜的 GPT‑6.2 Astra。四个短题样例均为满分。
+
 [DeepSeek V4.1 Flash 的圣诞树](https://modeltest.cc/#checkup/agent-challenge/deepseek) 使用 DeepSeek Harness 和官方直连，High 档作品得 97/100。
 
 Grok 订阅 High 补测四个短题，推老板两关都是 100 分，齿轮两关为 100 和 90 分。

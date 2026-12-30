@@ -1,0 +1,44 @@
+* { box-sizing:border-box }
+:root { color-scheme:dark; --foot:clamp(22px, 4vh, 40px); --gold:#ffe5a7 }
+body { margin:0; background:#680d23; color:#fff3d6; font:15px/1.2 system-ui,sans-serif }
+main { position:relative; height:100vh; height:100dvh; overflow:hidden; isolation:isolate }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+#stage, canvas { position:absolute; inset:0; width:100%; height:100%; display:block }
+#paper { mix-blend-mode:overlay; opacity:.21; pointer-events:none }
+#player {
+  position:absolute; bottom:max(var(--foot),env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%);
+  display:flex; align-items:center; justify-content:center; gap:14px;
+  width:min(460px,86%); height:64px; padding:8px 12px 8px 9px;
+  border-radius:100px; border:1.5px solid #ffdc96;
+  background:linear-gradient(165deg,#951c30,#670e23 75%);
+  box-shadow:0 6px 16px #56091d45, inset 0 0 0 3px #6e122050, inset 0 0 0 4px #ffca8126;
+  font:500 14px/1 Arial,sans-serif; letter-spacing:.035em; font-variant-numeric:tabular-nums
+}
+button { flex:none; display:grid; place-items:center; cursor:pointer; width:42px; height:42px; border:0; padding:0;
+  border-radius:50%; background:none; color:var(--gold); transition:transform .16s,background-color .16s }
+#play { background:linear-gradient(#fff2bf,#f6c37f); color:#761227; box-shadow:0 2px 5px #3d0517a6 }
+svg { width:23px; height:23px }
+.pause,.again,.quiet,.playing .start,.ended .start,.muted .waves { display:none }
+.playing .pause,.ended .again,.muted .quiet { display:block }
+button:hover { transform:scale(1.06); background-color:#ffffff12 }
+button:active { transform:scale(.94) }
+button,input { -webkit-tap-highlight-color:transparent; touch-action:manipulation }
+:focus-visible { outline:3px solid #ffda8a; outline-offset:3px }
+#seek {
+  --progress:0%; margin:0; min-width:0; flex:1; height:38px; appearance:none; cursor:pointer;
+  background:linear-gradient(to right,var(--gold) var(--progress),#ffe9ba50 var(--progress)) no-repeat center / 100% 4px;
+  border-radius:6px
+}
+#seek::-webkit-slider-thumb { appearance:none; width:13px; height:13px; background:#fff1bc; box-shadow:0 0 7px #ffbc6cc2; border-radius:50% }
+#seek::-moz-range-thumb { width:13px; height:13px; background:#fff1bc; border:0; box-shadow:0 0 7px #ffbc6cc2; border-radius:50% }
+#total { color:#ffe1bf }
+@media (max-width:600px), (max-height:600px) {
+  #player { gap:9px; height:56px; font-size:12px; padding:6px 7px }
+  #play { width:40px; height:40px }
+  #volume { width:36px }
+}
+@media (max-height:500px) {
+  :root { --foot:13px }
+  #player { height:46px; width:min(360px,90%) }
+  #play { width:34px;height:34px }
+}
