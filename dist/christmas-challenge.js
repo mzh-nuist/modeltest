@@ -4,7 +4,7 @@ import {effortBadge} from './thinking-effort.js?v=20261125-effort1';
 
 const route = '#checkup/agent-challenge';
 const art = 'art/christmas/';
-const assetsVersion = '?v=20261231-agy3';
+const assetsVersion = '?v=20261231-opus-tree1';
 const bounds = (value, max) => Number.isInteger(value) && value >= 0 && value <= max;
 
 export function projectAgentTasks(book, evidence) {
