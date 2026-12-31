@@ -4,7 +4,7 @@ ModelTest 把日常理解、文字任务和可见作品放在一起，帮助读�
 
 ## 当前八题
 
-首批模型的前七题沿用已公开的 High 答卷，按原满分比例折算。第八题用各自的测试入口实测。首批 13 份完整外卖答卷中，11 份满分，GPT-6 Luna 得 10 分，GLM-5.3 Flash 得 7 分。GPT-6.1 Terra、Gemini 3.8 Flash 和 MiniMax M3.1 Flash 保留待测。
+首批模型的前七题沿用已公开的 High 答卷，按原满分比例折算。第八题用各自的测试入口实测。首批 13 份完整外卖答卷中，11 份满分，GPT-6 Luna 得 10 分，GLM-5.3 Flash 得 7 分。GPT-6.1 Terra 和 Gemini 3.8 Flash 的已有答卷归档。MiniMax M3.1 Flash 缺外卖算价答卷，仅展示七题成绩。
 
 Gemini Neon 与 Claude Opus 5.5 使用 Antigravity CLI 的 High 目录项，沿用八题题面与评分。CLI 回报答卷是否完成，型号按实际请求的目录项记录。两款的新答卷均在[对比页](https://modeltest.cc/#checkup/compare/gemini-neon/claude-opus55)并排展示。Opus 5.5 在额度恢复后用同一入口的 High 档单独补跑圣诞树，作品得 95/100，八题总分为 90.4/100。圣诞树使用原始交付评分。两款作品的线上预览会等播放器脚本初始化完毕再启用控件。
 
@@ -17,7 +17,7 @@ Gemini Neon 与 Claude Opus 5.5 使用 Antigravity CLI 的 High 目录项，沿�
 
 外卖题在免配送门槛改变前后分别判分，每案 7 分。数量与分单约束各 1 分，两店账目各 1 分，有效最优解 2 分，严格次低总价 1 分。两案差价再给 1 分。程序每案核对 848 种可行分单，最低价分别为 190 元和 182 元，次低价分别为 191 元和 184 元。
 
-八题评完后按总分排名，同分并列。总分先加总再取一位小数，各分项也独立取一位小数。缺少合规答卷的模型保留逐项得分和待测状态。榜单、分项与原答见[官网题目与评分](https://modeltest.cc/#checkup/how)。本轮题面、原答与完成状态见 [checkout-v1.json](../dist/data/checkout-v1.json)。
+八题评完后按总分排名，同分并列。总分先加总再取一位小数，各分项也独立取一位小数。缺少合规答卷时保留已得分，完整的八题答卷进入榜单。榜单、分项与原答见[官网题目与评分](https://modeltest.cc/#checkup/how)。本轮题面、原答与完成状态见 [checkout-v1.json](../dist/data/checkout-v1.json)。
 
 ## 历史第一期八项测试
 

@@ -7,7 +7,7 @@ import {extractDrawing} from './completed-suite.js?v=20261230-checkout1';
 import {checkupSVG} from './checkup-view.js?v=20261101-short1';
 import {previewableCheckupSVG} from './checkup-data.js?v=20261101-short1';
 import {arrowRight,arrowUpRight} from './ui-icons.js?v=20261101-short1';
-import {checkoutAnswer} from './checkout.js?v=20261231-agy1';
+import {checkoutAnswer} from './checkout.js?v=20261231-collected1';
 
 const e=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names=['理解需求','推理纠错','定点改字','多轮记忆','不乱编','画图连接','账单整活','斑马绘画'];
@@ -78,11 +78,11 @@ function taskSection(models,book,bank,i){
   return `<section class="answer-section" id="answer-${e(task.id)}" tabindex="-1">${heading}${compare?`<details class="shared-question"><summary>查看题目与评分标准</summary><div class="question-content">${question}</div></details><div class="answer-columns">${answers}</div>`:`<div class="detail-answer-layout"><aside class="question-content"><span class="question-label">测试题目</span>${question}</aside>${answers}</div>`}</section>`;
 }
 
-function totalScore(book,score){
+function totalScore(book,score,archived=false){
   if(!score.graded)return '<div class="page-total pending-total"><p class="page-total-label">八题总分</p><div><strong>待测</strong></div><p>暂无成绩 · 不参与排名</p></div>';
   const label=score.complete?'八题总分':'已测得分';
   const max=score.complete?100:score.evaluated;
-  const status=score.complete?score.grade:'已评 '+score.graded+' / '+book.tasks.length+' 题 · 总分待定';
+  const status=score.complete?score.grade:'已评 '+score.graded+' / '+book.tasks.length+' 题 · '+(archived?'已归档':'总分待定');
   return `<div class="page-total"><p class="page-total-label">${label}</p><div><strong>${formatPoints(score.earned)}</strong><span>/ ${max}</span></div><p>${e(status)}</p></div>`;
 }
 function navigation(book,row=null){return `<nav class="task-score-nav${row?' has-scores':''}" aria-label="跳到本页测试答卷">${book.tasks.map((t,i)=>`<button type="button" data-answer-jump="${e(t.id)}" aria-label="跳到${e(taskLabel(t,i))}${row?'，'+(row.items[i].score===null?'待测':formatPoints(points(row.items[i].score,t.weight))+' / '+t.weight+'分'):''}"><span class="jump-title"><small>${number(i)}</small>${e(taskLabel(t,i))}</span>${row?itemScore(book,row,i):''}</button>`).join('')}</nav>`;}
@@ -97,13 +97,14 @@ function comparisonNavigation(book,rows){
   }).join('');
   return '<nav class="task-score-nav task-compare-nav" aria-label="各题得分，跳到并排答卷">'+tasks+'</nav>';
 }
-const breadcrumb=label=>`<div class="page-breadcrumb"><a href="#checkup/results">八题实测榜</a><span aria-hidden="true">/</span><span>${label}</span></div>`;
+const breadcrumb=(label,archived=false)=>`<div class="page-breadcrumb"><a href="${archived?'#checkup/history':'#checkup/results'}">${archived?'历史答卷':'八题实测榜'}</a><span aria-hidden="true">/</span><span>${label}</span></div>`;
 
 export function studioModelPage(data,bank,book,id,preferences={},evidence=''){
   const model=data.models.find(m=>m.id===id),row=book.models.find(r=>r.modelId===id),other=data.models.find(m=>m.id!==id&&model?.collectionLabel&&m.collectionLabel===model.collectionLabel)||data.models.find(m=>m.id!==id);
   if(!model||!row)return '';
   const score=weightedSummary(book,row);
-  return `<div class="studio-pages model-profile">${breadcrumb('模型详情')}<section class="model-overview overview-surface"><div class="model-intro"><h1>${modelBadge(id)}<span>${e(model.name)}</span></h1><div class="model-overview-meta">${siteStars(book,row)}${effortBadge(...row.items.map(answerEffort))}</div>${other?`<div class="page-actions"><a class="page-action primary" href="#checkup/compare/${e(id)}/${e(other.id)}">对比模型 ${arrowRight}</a></div>`:''} </div><div class="model-score-panel">${totalScore(book,score)}${scoreBar(book,row,score.finalScore)}${scorePartsLabel(book,row)}</div></section>${!book.agentTasks&&model.pendingReason?`<p class="model-pending-reason">${e(model.pendingReason)}</p>`:''}${navigation(book,row)}<div class="answers-intro"><h2>${score.graded?'逐题答卷':'准备测哪些题？'}</h2></div>${book.tasks.map((_,i)=>taskSection([model],book,bank,i)).join('')}${model.collectionLabel&&model.hasShort!==false?`<section class="page-evidence"><h2>短题实测</h2><div class="page-actions"><a class="page-action" href="#checkup/season/boss-sokoban">推老板进工位 ${arrowRight}</a><a class="page-action" href="#checkup/season/gear-scam">齿轮诈骗 ${arrowRight}</a></div></section>`:''}<section class="page-evidence"><h2>测试记录</h2>${evidence}</section></div>`;
+  const archived=Boolean(preferences.archived);
+  return `<div class="studio-pages model-profile">${breadcrumb(archived?'归档模型':'模型详情',archived)}<section class="model-overview overview-surface"><div class="model-intro"><h1>${modelBadge(id)}<span>${e(model.name)}</span></h1><div class="model-overview-meta">${siteStars(book,row)}${effortBadge(...row.items.map(answerEffort))}</div>${other&&!archived?`<div class="page-actions"><a class="page-action primary" href="#checkup/compare/${e(id)}/${e(other.id)}">对比模型 ${arrowRight}</a></div>`:''} </div><div class="model-score-panel">${totalScore(book,score,archived)}${scoreBar(book,row,score.finalScore)}${scorePartsLabel(book,row)}</div></section>${!book.agentTasks&&model.pendingReason?`<p class="model-pending-reason">${e(model.pendingReason)}</p>`:''}${navigation(book,row)}<div class="answers-intro"><h2>${score.graded?'逐题答卷':'准备测哪些题？'}</h2></div>${book.tasks.map((_,i)=>taskSection([model],book,bank,i)).join('')}${model.collectionLabel&&model.hasShort!==false?`<section class="page-evidence"><h2>短题实测</h2><div class="page-actions"><a class="page-action" href="#checkup/season/boss-sokoban">推老板进工位 ${arrowRight}</a><a class="page-action" href="#checkup/season/gear-scam">齿轮诈骗 ${arrowRight}</a></div></section>`:''}<section class="page-evidence"><h2>测试记录</h2>${evidence}</section></div>`;
 }
 
 export function studioComparePage(data,bank,book,one,two,evidence=''){

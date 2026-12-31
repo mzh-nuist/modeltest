@@ -20,7 +20,7 @@
 
 [当前成绩榜](https://modeltest.cc/#checkup/results) 汇总实测答卷。动态鹈鹕播放器为本站示范。模型名称、思考强度和测试入口按实测记录展示。
 
-当前八题包括[外卖算价](https://modeltest.cc/#checkup/checkout)，满分 15。[Gemini Neon 与 Claude Opus 5.5](https://modeltest.cc/#checkup/compare/gemini-neon/claude-opus55)通过 Antigravity 的 High 档补测。完成八题后才计算总分。Terra、Gemini 3.8 Flash 和 MiniMax M3.1 Flash 保留待测。[账单原图与旧答卷](https://modeltest.cc/#checkup/receipt)收录在整活作品。
+当前八题包括[外卖算价](https://modeltest.cc/#checkup/checkout)，满分 15。[Gemini Neon 与 Claude Opus 5.5](https://modeltest.cc/#checkup/compare/gemini-neon/claude-opus55)通过 Antigravity 的 High 档补测。完成八题后才计算总分。主榜有 15 款完整成绩，MiniMax M3.1 Flash 展示已完成的七题。Gemini 3.8 Flash 和 GPT‑6.1 Terra 已移入[历史答卷](https://modeltest.cc/#checkup/history)。[账单原图与旧答卷](https://modeltest.cc/#checkup/receipt)收录在整活作品。
 
 ## 历史记录与补测
 
@@ -28,7 +28,7 @@
 
 这份历史对照中，两款模型均以 Codex Standard、High 档作答，各完成当时的八道主试题和四个短题样例。Sol 得 92.5 分，Astra 得 72.5 分。相差的 20 分来自旧版账单题。测试入口和输出设置见对照页。
 
-同系列同档位只展示已有完整答卷的最新版本。Terra 是独立档位，[GPT‑6.1 Terra](https://modeltest.cc/#checkup/model/gpt61-terra) 同题得 99 分，四个短题样例均为满分。
+同系列同档位只展示已有完整答卷的最新版本。Terra 是独立档位，[GPT‑6.1 Terra](https://modeltest.cc/#checkup/history/model/gpt61-terra) 在当时的旧版题目中得 99 分，四个短题样例均为满分。
 
 [Grok 4.7](https://modeltest.cc/#checkup/model/grok47) 的鹈鹕题使用 Grok 订阅 High，得 5/10。复核斑马原答卷后，本题修正为 14/15。
 

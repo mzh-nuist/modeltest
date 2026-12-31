@@ -36,8 +36,8 @@ function receiptExhibit(task,models,suite){
     <details class="receipt-reference"><summary>看出题者的参考答案</summary><p>出题者的参考答案是 1 份。原图里的两行可能是主项和子项，实际票据规则尚未独立核实。</p></details></div></div>
     <section class="column-section"><h2>模型当时怎么答</h2><div class="checkout-results">${models.map(model=>{
       const item=suite.models.find(row=>row.modelId===model.id)?.items[index];
-      if(!item)return '';
-      return `<details class="checkout-result"><summary>${modelBadge(model.id)}<span>${e(model.name)}</span><strong>${item.measurement?.output?label(item):'待测'}</strong></summary>
-        <div class="answer-pane">${effortBadge(answerEffort(item))}${item.measurement?.output?`<pre class="source-answer">${e(item.measurement.output)}</pre>`:'<p>暂无可展示的原回答。</p>'}</div></details>`;
+      if(!item?.measurement?.output)return '';
+      return `<details class="checkout-result"><summary>${modelBadge(model.id)}<span>${e(model.name)}</span><strong>${label(item)}</strong></summary>
+        <div class="answer-pane">${effortBadge(answerEffort(item))}<pre class="source-answer">${e(item.measurement.output)}</pre></div></details>`;
     }).join('')}</div></section></div>`;
 }

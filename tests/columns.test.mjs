@@ -126,6 +126,27 @@ test('controller supports all column routes and old play links show identified w
     assert.match(grok,/id="answer-checkout"[\s\S]*?逐项复算 · 15 \/ 15/);
     assert.doesNotMatch(grok,/answer-reasoning|answer-edit|answer-receipt/);
     const mainBoard=controller.render(['results']);
+    assert.match(mainBoard,/15 款已完成八题 · 1 款有部分成绩/);
+    assert.match(mainBoard,/部分成绩[\s\S]*#checkup\/model\/minimax-m31-flash/);
+    const compared=controller.render(['compare']);
+    for(const [id,name] of [['gemini38-flash','Gemini 3.8 Flash'],['gpt61-terra','GPT‑6.1 Terra']]){
+      const modelPath='#checkup/model/'+id, archivePath='#checkup/history/model/'+id;
+      assert.ok(!homepage.includes(modelPath));
+      assert.ok(!mainBoard.includes(modelPath));
+      assert.ok(!compared.includes('data-model-id="'+id+'"'));
+      assert.ok(!controller.render(['checkout']).includes(modelPath));
+      assert.ok(archive.includes(archivePath));
+      const details=controller.render(['history','model',id]);
+      assert.match(details,/已评 7 \/ 8 题 · 已归档/);
+      assert.match(details,/本题没有实测答卷/);
+      assert.ok(!details.includes('对比模型'));
+      assert.equal(controller.render(['model',id]),details);
+      assert.match(controller.render(['compare',id,'grok47']),/所选模型已归档/);
+      assert.ok(details.includes(name));
+    }
+    const models=await controller.searchModels();
+    assert.equal(models.length,16);
+    assert.ok(models.some(model=>model.id==='claude-opus55'));
     for(const name of ['圣诞树配乐','并发缓存','外卖算价'])assert.ok(mainBoard.includes(name+'<small>满分 15'));
     assert.doesNotMatch(mainBoard,/推理纠错|定点改字|账单整活/);
     assert.match(mainBoard,/href="#checkup\/agent-challenge\/grok"[^>]*aria-label="圣诞树配乐 14\.6 \/ 15分"/);

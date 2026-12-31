@@ -166,7 +166,7 @@ export function checkoutPage(data,book){
   const task=book.tasks.find(t=>t.id==='checkout');
   const answer=checkoutReference();
   const rows=data.models.map(model=>({model,item:book.models.find(row=>row.modelId===model.id).items.at(-1)}))
-    .sort((a,b)=>(b.item.score??-1)-(a.item.score??-1));
+    .filter(({item})=>item.grading).sort((a,b)=>b.item.score-a.item.score);
   return `<div class="column-page studio-pages checkout-page">
     <header class="column-heading"><a class="column-link" href="#checkup/results">返回八题实测榜 ${arrowRight}</a>
       <h1>${task.title}</h1><p>${task.summary} · 满分 ${task.weight}</p></header>
