@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演出字幕台</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<main>
+  <h1>演出字幕台</h1>
+  <div id="caption" role="status">无字幕</div>
+  <div class="controls">
+    <button id="play" type="button">播放</button>
+    <button id="reset" type="button">重置</button>
+    <output id="time" aria-label="当前毫秒">0</output>
+  </div>
+  <label>进度<input id="seek" type="range" min="0" max="12000" value="0" step="1"></label>
+</main>
+</body>
+</html>

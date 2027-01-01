@@ -22,6 +22,10 @@
 
 当前八题包括[外卖算价](https://modeltest.cc/#checkup/checkout)，满分 15。[Gemini Neon 与 Claude Opus 5.5](https://modeltest.cc/#checkup/compare/gemini-neon/claude-opus55)通过 Antigravity 的 High 档补测。完成八题后才计算总分。主榜有 15 款完整成绩，MiniMax M3.1 Flash 展示已完成的七题。Gemini 3.8 Flash 和 GPT‑6.1 Terra 已移入[历史答卷](https://modeltest.cc/#checkup/history)。[账单原图与旧答卷](https://modeltest.cc/#checkup/receipt)收录在整活作品。
 
+## 新版八题开发版
+
+[ModelTest v2 题面与评分](datasets/modeltest_v2/README.md) 收录八道开发题与离线评分器。开发样例的总分分为基础 41、变更 33、边界 26 分。校准由模拟交付完成，正式成绩需用新实例和真实答卷另测。
+
 ## 历史记录与补测
 
 [查看线上对照](https://modeltest.cc/#checkup/codex-gpt62) · [查看公开题目与原答卷](dist/data/codex-gpt62-20261118.json)
